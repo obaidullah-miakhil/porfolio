@@ -16,6 +16,8 @@ const MAX_PIXEL_RATIO = 2.5;
 const BECKON_EVERY = 13;
 const BECKON_FOR = 2.7;
 const SLOW_FRAME = 1 / 38;
+/** Breathing looks the same at half the frames, for half the battery. */
+const REST_FRAME = 1 / 32;
 
 /**
  * Mounts the 3D character. It reads the shared scroll state every frame, so
@@ -57,6 +59,8 @@ export default function StoryAvatar({
     let budget = modest ? 2 : 0;
     let cardBelow = false;
     let idleTime = 0;
+    let resting = false;
+    let pointerMoved = 0;
     let slow = 0;
     let measured = 0;
 
@@ -92,9 +96,9 @@ export default function StoryAvatar({
       frame = requestAnimationFrame(tick);
       const dt = (now - last) / 1000;
       // No need for more than 60 frames a second on fast displays
-      if (dt < 1 / 75) return;
+      if (dt < (resting ? REST_FRAME : 1 / 75)) return;
       last = now;
-      watchSpeed(dt);
+      if (!resting) watchSpeed(dt);
 
       const { position, idle } = storyState;
       const travelPx = (position - lastPosition) * window.innerWidth;
@@ -104,6 +108,7 @@ export default function StoryAvatar({
       idleTime = idle ? idleTime + dt : 0;
       const beckon =
         idle && gesture !== 'laptop' && stop > 0 && stop < gestures.length - 1 && idleTime % BECKON_EVERY < BECKON_FOR;
+      resting = idle && !beckon && now - pointerMoved > 2500;
       stage.update(dt, { travelPx, gesture: beckon ? 'beckon' : gesture, pointer, cardBelow });
       stage.render();
     };
@@ -122,6 +127,7 @@ export default function StoryAvatar({
 
     const onPointer = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
+      pointerMoved = performance.now();
       pointer = {
         x: e.clientX - (box.left + box.width / 2),
         y: e.clientY - (box.top + box.height * AvatarStage.EYES_AT),

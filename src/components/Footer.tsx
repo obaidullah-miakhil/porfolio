@@ -2,10 +2,13 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { profile } from '@/content/profile';
+import { CopyButton } from './page/CopyButton';
+import { LocalTime } from './LocalTime';
 
 export function Footer() {
   const t = useTranslations('footer');
   const tNav = useTranslations('nav');
+  const tCta = useTranslations('cta');
   const elsewhere = [
     ['GitHub', profile.githubUrl],
     ['LinkedIn', profile.linkedinUrl],
@@ -18,9 +21,13 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="footer-lead">
-        <a className="contact-email" href={`mailto:${profile.emailPrimary}`} dir="ltr">
-          {profile.emailPrimary}
-        </a>
+        <div className="email-row">
+          <a className="contact-email" href={`mailto:${profile.emailPrimary}`} dir="ltr">
+            {profile.emailPrimary}
+          </a>
+          <CopyButton compact text={profile.emailPrimary} label={tCta('copyEmail')} done={tCta('copied')} />
+        </div>
+        <LocalTime template={t.raw('time')} />
         <p className="meta-line" dir="auto">
           {t('line')}
         </p>

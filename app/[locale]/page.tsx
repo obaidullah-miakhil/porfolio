@@ -7,6 +7,7 @@ import { profile, getFeaturedPublication, getGrade } from '@/content/profile';
 import { buildPageMetadata, buildHomeJsonLd } from '@/lib/seo';
 import { StoryStage } from '@/components/story/StoryStage';
 import { Words } from '@/components/story/Words';
+import { CopyButton } from '@/components/page/CopyButton';
 import { CountUp } from '@/components/story/CountUp';
 import { Scene } from '@/components/story/Scenery';
 import { stillFor } from '@/components/story/stills';
@@ -277,6 +278,9 @@ export default async function HomePage({
                 <Link className="text-link link-arrow" href="/research">
                   {t('question.cta')} <ArrowRight className="inline w-4 h-4 rtl-flip" aria-hidden="true" />
                 </Link>
+                <Link className="text-link" href="/research#simulation">
+                  {t('question.try')}
+                </Link>
               </div>
             </Rise>
           </>
@@ -348,9 +352,12 @@ export default async function HomePage({
               </p>
             </Rise>
             <Rise order={1}>
-              <a id="contact" className="contact-email" href={`mailto:${profile.emailPrimary}`} dir="ltr">
-                {profile.emailPrimary}
-              </a>
+              <div className="email-row">
+                <a id="contact" className="contact-email" href={`mailto:${profile.emailPrimary}`} dir="ltr">
+                  {profile.emailPrimary}
+                </a>
+                <CopyButton compact text={profile.emailPrimary} label={tCta('copyEmail')} done={tCta('copied')} />
+              </div>
             </Rise>
             <Rise order={2}>
               <div className="chapter-links">

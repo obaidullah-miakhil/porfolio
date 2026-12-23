@@ -38,12 +38,13 @@ Student registration numbers in `supervisedProjects.ts` are removed before anyth
 - **Next.js 16, React 19, TypeScript**, static pages in `app/[locale]/`. `next-intl` handles languages; Pashto, Dari and Urdu are right to left.
 - **Plain CSS** in `src/styles/`: `globals.css` (colours, type, header, footer), `story.css` (home), `pages.css` (other pages). Tailwind is there for a few small utilities.
 - **three.js** draws the character, only on the home page and only when the device can. `src/three/StoryAvatar.tsx` mounts it and `src/three/avatar/` animates it.
+- **The simulation** on the Research page (`src/components/page/ConfidenceSimulation.tsx`, logic in `src/lib/confidence.ts`) uses made-up scans to show how a model can pass uncertain cases to a radiologist. It says so on the page.
 - **The story** is explained in [`docs/STORY.md`](docs/STORY.md): chapters, design rules, how he moves.
 
 ### Design rules
 
 - One theme: paper `#F4F1EA`, ink `#141413`, and one orange `#F04400`. Small orange text uses `#B03600`, which is dark enough to read.
-- One typeface, Bricolage Grotesque, with Vazirmatn for right-to-left languages. Both are self-hosted.
+- One typeface, Bricolage Grotesque, with Vazirmatn for Arabic script. Both are self-hosted; the Vazirmatn file holds only Arabic letters.
 - No gradients. The build fails if one appears.
 - Motion respects "reduce motion", and every page works with a keyboard.
 
@@ -55,6 +56,8 @@ Any Avaturn or Ready Player Me style export with ARKit face shapes should work. 
 npx @gltf-transform/cli optimize in.glb public/models/avatar.glb --compress meshopt --simplify false \
   --join false --flatten false --instance false --palette false --texture-compress webp --texture-size 1024
 ```
+
+The current file is smaller than that command makes it: face shapes that `src/three/avatar/face.ts` doesn't use were removed. If you animate a new face shape there, start again from the original export (in the git history as `src/three/3d_avatar/model.glb`).
 
 Then render the stills, share images and icons again. Do the same after changing a gesture, the light, or the name and role lines in `messages/`:
 

@@ -49,6 +49,7 @@ export function StoryStage({
   const stickyRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const fillRef = useRef<HTMLDivElement | null>(null);
+  const walkedRef = useRef<HTMLDivElement | null>(null);
   const cueRef = useRef<HTMLDivElement | null>(null);
   const gotoRef = useRef<(index: number, smooth?: boolean) => void>(() => {});
   const [enabled, setEnabled] = useState(false);
@@ -179,7 +180,9 @@ export function StoryStage({
       const shift = -position * 100 * storyState.direction;
       track.style.transform = `translate3d(${shift}vw,0,0)`;
       for (const { el, depth } of ridges) el.style.transform = `translate3d(${shift * depth}vw,0,0)`;
-      if (fillRef.current) fillRef.current.style.transform = `scaleX(${position / last})`;
+      const share = `scaleX(${position / last})`;
+      if (fillRef.current) fillRef.current.style.transform = share;
+      if (walkedRef.current) walkedRef.current.style.transform = share;
       ambient?.style.setProperty('--p', position.toFixed(3));
 
       const nearest = Math.round(position);
@@ -285,6 +288,7 @@ export function StoryStage({
         <div className="story-ground" aria-hidden="true" />
         <div ref={trackRef} className="story-track">
           <div className="story-ticks" aria-hidden="true" />
+          <div ref={walkedRef} className="story-walked" aria-hidden="true" />
           {children}
         </div>
         <div className="story-character" aria-hidden="true">

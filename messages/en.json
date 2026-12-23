@@ -26,7 +26,9 @@
   },
   "cta": {
     "academicCv": "Academic CV",
-    "resume": "Résumé"
+    "resume": "Résumé",
+    "copyEmail": "Copy email",
+    "copied": "Copied"
   },
   "status": {
     "published": "Published",
@@ -91,7 +93,8 @@
       "text": "My M.S. thesis (CGPA 4.00/4.00) and my work at SPCAI: a model that learns to find intracranial hemorrhage from scan-level labels alone, names the subtype, and refuses to answer when it's uncertain, so a radiologist looks instead.",
       "statCaption": "AUROC on 752,802 CT slices, with validation on two outside datasets (papers under review)",
       "cta": "All research",
-      "baseline": "chance"
+      "baseline": "chance",
+      "try": "Try the idea"
     },
     "teaching": {
       "label": "Teaching",
@@ -217,11 +220,27 @@
     "alsoWrittenAs": "Also written as Ubaidullah Miakhil, Obaidullah Myakhail, عبیدالله میاخیل",
     "line": "Built as a walk, one step per scroll.",
     "elsewhere": "Elsewhere",
-    "pages": "Pages"
+    "pages": "Pages",
+    "time": "It’s {time} in Haripur"
   },
   "notFound": {
     "backHome": "Back to home",
     "title": "Wrong turn. *Nothing here.*",
     "body": "This page doesn't exist, or it moved. The walk starts back at home."
+  },
+  "simulation": {
+    "heading": "When should a model stay quiet?",
+    "intro": "My research in miniature. Set how sure the model must be before it answers; everything below that goes to a radiologist.",
+    "slider": "The model must be at least this sure:",
+    "answered": "Scans the model answers",
+    "wrong": "Wrong answers",
+    "passed": "Passed to a radiologist",
+    "avoided": "Mistakes avoided",
+    "right": "Right answers",
+    "no": "No bleed",
+    "yes": "Bleed",
+    "again": "New scans",
+    "note": "A simulation with 300 made-up scans, to show the idea. These are not my model’s results.",
+    "summary": "{sure}% sure: {answered} answered, {wrong} wrong, {passed} passed to a radiologist"
   }
 }

@@ -2,6 +2,7 @@ import React from 'react';
 import { Scene } from '@/components/story/Scenery';
 import { stillFor } from '@/components/story/stills';
 import { Words } from '@/components/story/Words';
+import { Digits } from './Digits';
 
 /**
  * Shared building blocks for the inner pages, matching the home story: a
@@ -82,7 +83,9 @@ export function StatStrip({ stats }: { stats: { value: string; label: string }[]
       {stats.map((stat) => (
         <div key={stat.label}>
           <dt dir="auto">{stat.label}</dt>
-          <dd>{stat.value}</dd>
+          <dd>
+            <Digits value={stat.value} />
+          </dd>
         </div>
       ))}
     </dl>

@@ -13,11 +13,12 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import '@/styles/globals.css';
 
 const vazirmatn = localFont({
-  src: '../../src/fonts/Vazirmatn-Variable.woff2',
+  // Arabic script only; Latin letters come from Bricolage Grotesque on every page
+  src: '../../src/fonts/Vazirmatn-Arabic.woff2',
   variable: '--font-vazirmatn',
   weight: '100 900',
   display: 'swap',
-  // Only right-to-left pages and a line in the footer need it
+  // Only right-to-left pages need it
   preload: false,
 });
 
@@ -72,7 +73,8 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
-  const messages = await getMessages();
+  // The browser only needs the texts of interactive parts
+  const { nav, students } = await getMessages();
   const tNav = await getTranslations({ locale, namespace: 'nav' });
   const dir = isRtlLocale(locale) ? 'rtl' : 'ltr';
 
@@ -84,7 +86,7 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>
-        <NextIntlClientProvider messages={messages} locale={locale}>
+        <NextIntlClientProvider messages={{ nav, students }} locale={locale}>
           {/* Soft shapes behind the glass; the home story drifts them as you walk */}
           <div className="ambient" aria-hidden="true">
             <span />

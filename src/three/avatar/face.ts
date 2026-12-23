@@ -6,7 +6,10 @@ interface Target {
   index: number;
 }
 
-/** Drives the ARKit blendshapes: blinks, brows, smile and light speech. */
+/**
+ * Drives the ARKit blendshapes: blinks, brows, smile and light speech.
+ * avatar.glb contains only the shapes set here; others were removed to save weight.
+ */
 export class Face {
   private morphs = new Map<string, Target[]>();
   private smile = new Spring(0.2, 5);

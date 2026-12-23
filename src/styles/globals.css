@@ -245,6 +245,31 @@
   padding-inline: max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter)));
 }
 
+/* Inner pages: how far down the page you are. Drawn by the browser, no script. */
+@supports (animation-timeline: scroll()) {
+  :root:not(:has(.story)) .site-header-bar::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--header-h) - 2px);
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: readOn linear both;
+    animation-timeline: scroll(root);
+  }
+
+  [dir="rtl"]:not(:has(.story)) .site-header-bar::after {
+    transform-origin: right;
+  }
+}
+
+@keyframes readOn {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 .site-header[data-open] .site-header-bar {
   background: var(--bg);
 }
@@ -460,8 +485,19 @@
   text-decoration-color: var(--text);
 }
 
-.link-arrow svg {
-  transition: translate 160ms ease;
+.link-arrow svg,
+a[download] svg,
+a[target="_blank"] svg {
+  transition: translate 220ms var(--ease-out);
+}
+
+/* Icons hint at what a click does: save it, or leave the site */
+a[download]:hover svg {
+  translate: 0 2px;
+}
+
+a[target="_blank"]:hover svg {
+  translate: 2px -2px;
 }
 
 .link-arrow:hover svg {
@@ -563,6 +599,76 @@
   flex: none;
   width: 100%;
   margin-block: 4px 2px;
+}
+
+/* Copy the address without opening a mail program */
+.email-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.copy-icon {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(20, 20, 19, 0.14);
+  border-radius: 50%;
+  background: var(--glass-bg-strong);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.copy-icon:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.copy-icon:active {
+  transform: scale(0.94);
+}
+
+.copy-icon[data-done] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Heard by screen readers; seen only as "Copied" */
+.copy-icon-label {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  inset-inline-end: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 160ms ease, transform 220ms var(--ease-out);
+  pointer-events: none;
+}
+
+.copy-icon[data-done] .copy-icon-label {
+  opacity: 1;
+  transform: none;
+}
+
+.local-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Its line is reserved until the browser knows the time */
+.local-time:not([data-ready]) {
+  visibility: hidden;
 }
 
 /* Headline words rise into place */
@@ -680,6 +786,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .page-section .section-body > * {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

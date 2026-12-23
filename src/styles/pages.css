@@ -239,6 +239,32 @@
   text-underline-offset: 4px;
 }
 
+/* Sections settle as they come up; only position moves, so text stays readable */
+@supports (animation-timeline: view()) {
+  @media screen {
+    .page-section .section-body > * {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(34px);
+  }
+}
+
+.stat-strip .digit {
+  padding-inline: 0.01em;
+}
+
+.stat-strip .digit > span {
+  animation: wordRise 800ms var(--ease-out) both;
+  animation-delay: calc(420ms + var(--i) * 40ms);
+}
+
 /* ---- Research ---- */
 .feature-paper {
   display: grid;
@@ -415,7 +441,196 @@
   letter-spacing: -0.04em;
 }
 
+/* ---- The simulation ---- */
+.sim {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.sim-numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.sim-numbers > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.3rem;
+}
+
+.sim-numbers dt {
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.sim-numbers dd {
+  margin: 0;
+  font-size: clamp(1.7rem, 2.9vw, 2.6rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-hot dd {
+  color: var(--accent);
+}
+
+.sim-field {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: 380px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.sim-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 2rem;
+}
+
+.sim-slider {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 550;
+}
+
+.sim-slider b {
+  display: inline-block;
+  min-width: 2.6em;
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-slider input {
+  --thumb: 26px;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: grab;
+}
+
+.sim-slider input:active {
+  cursor: grabbing;
+}
+
+.sim-slider input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' viewBox='0 0 1 1'%3E%3Cpath d='M0 0h1v1H0z' fill='%23F04400'/%3E%3C/svg%3E")
+    0 0 / calc(var(--v) * 100%) 100% no-repeat rgba(20, 20, 19, 0.14);
+}
+
+[dir="rtl"] .sim-slider input::-webkit-slider-runnable-track {
+  background-position: 100% 0;
+}
+
+.sim-slider input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(20, 20, 19, 0.14);
+}
+
+.sim-slider input::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.sim-slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: -10px;
+  border: 3px solid #FFFFFF;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 4px rgba(60, 35, 15, 0.35);
+  transition: scale 200ms var(--ease-out);
+}
+
+.sim-slider input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #FFFFFF;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 4px rgba(60, 35, 15, 0.35);
+}
+
+.sim-slider input:hover::-webkit-slider-thumb {
+  scale: 1.1;
+}
+
+.sim-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.4rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.sim-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-key li::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid #3A3733;
+  background: #3A3733;
+}
+
+.sim-key [data-look="wrong"]::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.sim-key [data-look="passed"]::before {
+  border-color: rgba(20, 20, 19, 0.45);
+  background: none;
+}
+
+.sim-key [data-look="avoided"]::before {
+  border-color: var(--accent);
+  background: none;
+}
+
 /* ---- Student projects ---- */
+.student-list > li {
+  animation: rowIn 320ms var(--ease-out);
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -645,6 +860,19 @@
 
   .contact-strip > .meta-line {
     margin-inline-start: 0;
+  }
+
+  .sim-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sim-field {
+    height: 360px;
+  }
+
+  .sim-controls .btn-quiet {
+    flex: 1;
+    justify-content: center;
   }
 }
 

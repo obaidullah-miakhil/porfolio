@@ -30,9 +30,12 @@ The mountains are tall in Afghanistan and sink to low hills after the border.
   chapter, the primary action, one detail in each drawing.
 - **Motion has a job.** The character walks only while the visitor scrolls, so
   movement means "time passes". Headlines rise word by word when their chapter
-  arrives, and each chapter's one key number counts up. Three things in the
-  scenery happen once, when he gets there: the barrier lifts, the scanner's arc
-  draws itself, the sun rises.
+  arrives, and each chapter's one key number counts up.
+- **The scenery answers him.** When he reaches a stop, something small happens:
+  a ripe orange drops, the barrier lifts, the scanner turns, the whiteboard fills
+  in, code types itself, a robot rolls over and waves, the sun rises. Each runs a
+  few times and then rests, so an open page costs nothing. The line behind him
+  turns orange: the time he has walked.
 - **Everything is to scale.** `--m` in `src/styles/story.css` is one metre at
   his size. The scenery is drawn in centimetres, so a desk is desk height.
 - **Glass over warm light.** Cards, header and chapter rail are frosted glass
@@ -41,7 +44,8 @@ The mountains are tall in Afghanistan and sink to low hills after the border.
   line, so his head and shoes are never cropped. A card that would overflow a
   short screen scales down (to 0.72× at most) instead of spilling.
 - **A cue to scroll.** A small glass pill shows at the start and comes back
-  after six idle seconds at a stop. He also beckons now and then.
+  after six idle seconds at a stop. He also beckons now and then. While nobody
+  is scrolling or moving the mouse he is drawn at half the frame rate.
 - **Landscape.** Vertical scroll drives a horizontal journey. The arrow keys
   and the chapter rail jump between stops, and tabbing to a link brings its
   chapter into view.
