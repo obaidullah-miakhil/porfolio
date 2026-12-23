@@ -2,14 +2,10 @@
 
 import React, { useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import {
-  locales,
-  localeLabels,
-  usePathname,
-  useRouter,
-  type Locale,
-} from '@/i18n/routing';
+import { ChevronDown } from 'lucide-react';
+import { locales, localeLabels, usePathname, useRouter, type Locale } from '@/i18n/routing';
 
+/** A native select laid over its own label, so it's only as wide as the word it shows. */
 export function LocaleSwitcher() {
   const locale = useLocale() as Locale;
   const t = useTranslations('nav');
@@ -17,39 +13,27 @@ export function LocaleSwitcher() {
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
 
-  const handleLocaleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const nextLocale = e.target.value as Locale;
-    try {
-      document.cookie = `NEXT_LOCALE=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
-    } catch {
-      // Ignore cookie write errors
-    }
-    startTransition(() => {
-      router.replace(pathname, { locale: nextLocale });
-    });
-  };
-
   return (
-    <div className="relative inline-flex items-center shrink-0">
+    <div className="locale-switcher" data-pending={isPending || undefined}>
+      <span aria-hidden="true">
+        {localeLabels[locale]}
+        <ChevronDown className="w-3.5 h-3.5" />
+      </span>
       <select
         aria-label={t('language')}
         value={locale}
         disabled={isPending}
-        onChange={handleLocaleChange}
-        className="h-11 ps-0 pe-5 bg-transparent text-[var(--text)] font-mono text-[12px] uppercase tracking-[0.06em] appearance-none cursor-pointer"
+        onChange={(e) => {
+          const next = e.target.value as Locale;
+          startTransition(() => router.replace(pathname, { locale: next }));
+        }}
       >
         {locales.map((loc) => (
-          <option key={loc} value={loc}>
+          <option key={loc} value={loc} lang={loc}>
             {localeLabels[loc]}
           </option>
         ))}
       </select>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute end-0 text-[var(--muted)] text-[11px]"
-      >
-        ▾
-      </span>
     </div>
   );
 }

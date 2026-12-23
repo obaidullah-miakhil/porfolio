@@ -8,7 +8,7 @@ export function PrintCvButton({ label }: { label: string }) {
     <button
       type="button"
       onClick={() => window.print()}
-      className="no-print btn-quiet cursor-pointer"
+      className="no-print btn-quiet"
     >
       <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
       <span>{label}</span>

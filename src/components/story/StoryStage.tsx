@@ -1,20 +1,25 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { Mountains } from './Scenery';
 import { StoryCharacter } from './StoryCharacter';
 import { setActiveChapter, storyState, type StoryChapterMeta } from './storyState';
 
-/** Scroll distance per chapter, in viewport heights. */
+/** Scroll distance per chapter, in stage heights. */
 const SCROLL_PER_CHAPTER = 1.25;
 /** Share of each chapter's scroll spent standing still before walking on. */
 const DWELL = 0.4;
 /** How close to a stop (in chapters) counts as "arrived". */
 const ARRIVE = 0.16;
+/** A chapter's text rises in at this distance, and resets once out of sight. */
+const REVEAL = 0.36;
+const FORGET = 0.98;
 /** Seconds standing still at a stop before the scroll cue comes back. */
 const CUE_IDLE = 6;
 /** Smallest scale a chapter card may shrink to so it fits its screen. */
 const MIN_CARD_SCALE = 0.72;
 
+// Runs while the page is parsed, so the story never flashes in its stacked form
 const ENABLE_SCRIPT = `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('story-js')}catch(e){}`;
 
 function easeInOut(t: number) {
@@ -41,6 +46,7 @@ export function StoryStage({
   children: React.ReactNode;
 }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const stickyRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const fillRef = useRef<HTMLDivElement | null>(null);
   const cueRef = useRef<HTMLDivElement | null>(null);
@@ -61,21 +67,29 @@ export function StoryStage({
 
   useEffect(() => {
     const root = rootRef.current;
+    const sticky = stickyRef.current;
     const track = trackRef.current;
-    if (!enabled || !root || !track) return;
+    if (!enabled || !root || !sticky || !track) return;
 
     const panels = Array.from(track.querySelectorAll<HTMLElement>('[data-chapter]'));
+    const ridges = Array.from(sticky.querySelectorAll<SVGElement>('[data-ridge]')).map((el) => ({
+      el,
+      depth: Number(el.dataset.ridge),
+    }));
+    const ambient = document.querySelector<HTMLElement>('.ambient');
     const last = count - 1;
     let distance = 1;
     let top = 0;
     let position = -1;
+    let drawn = -1;
     let lastTime = performance.now();
     let frame = 0;
     let shown = -2;
+    let railed = -1;
     let lastMove = performance.now();
     let lastRaw = -1;
     let cueVisible = false;
-    const ambient = document.querySelector<HTMLElement>('.ambient');
+    let size = '';
 
     storyState.direction = document.documentElement.dir === 'rtl' ? -1 : 1;
 
@@ -87,60 +101,90 @@ export function StoryStage({
         if (!body || !card) continue;
         card.style.removeProperty('zoom');
         const available = body.clientHeight;
-        const needed = card.scrollHeight;
-        if (available > 0 && needed > available) {
-          card.style.setProperty('zoom', String(Math.max(MIN_CARD_SCALE, (available / needed) * 0.98)));
+        if (available === 0 || card.offsetHeight <= available) continue;
+        // Shrinking also lets lines run longer, so search for the largest size that fits
+        let low = MIN_CARD_SCALE;
+        let high = 1;
+        for (let i = 0; i < 6; i++) {
+          const scale = (low + high) / 2;
+          card.style.setProperty('zoom', String(scale));
+          if (card.getBoundingClientRect().height <= available) low = scale;
+          else high = scale;
         }
+        card.style.setProperty('zoom', low.toFixed(3));
       }
     };
 
-    const measure = () => {
-      const vh = window.innerHeight;
-      distance = vh * SCROLL_PER_CHAPTER;
-      root.style.setProperty('--story-height', `${vh + last * distance}px`);
+    const measure = (force = false) => {
+      // The stage is 100svh, which holds still when a phone's address bar hides
+      const height = sticky.clientHeight;
+      const next = `${window.innerWidth}x${height}`;
+      if (!force && next === size) return;
+      size = next;
+      const raw = (window.scrollY - top) / distance;
+      const wasInside = distance > 1 && raw > 0 && raw < last;
+      distance = height * SCROLL_PER_CHAPTER;
+      root.style.setProperty('--story-height', `${height + last * distance}px`);
       top = root.getBoundingClientRect().top + window.scrollY;
       fitCards();
+      drawn = -1;
+      // Stay at the same point of the walk when the window changes shape
+      if (wasInside) window.scrollTo({ top: top + raw * distance, behavior: 'auto' });
     };
+    const onResize = () => measure();
 
     const markActive = (index: number) => {
       if (index === shown) return;
       shown = index;
       panels.forEach((panel, i) => panel.toggleAttribute('data-active', i === index));
       setActiveChapter(index);
-      if (index >= 0) setCurrent(index);
+    };
+
+    const markShown = () => {
+      panels.forEach((panel, i) => {
+        const away = Math.abs(position - i);
+        if (away < REVEAL) panel.toggleAttribute('data-shown', true);
+        else if (away > FORGET) panel.toggleAttribute('data-shown', false);
+      });
     };
 
     const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
       const dt = Math.min(0.1, (now - lastTime) / 1000) || 0.016;
       lastTime = now;
       const raw = Math.min(last, Math.max(0, (window.scrollY - top) / distance));
       const target = toPosition(raw, last);
 
-      // A light follow keeps travel smooth when the wheel moves in steps
-      const next = position < 0 ? target : position + (target - position) * (1 - Math.exp(-12 * dt));
-      const speed = position < 0 ? 0 : (next - position) / dt;
-      position = Math.abs(next - target) < 0.0005 ? target : next;
-      storyState.position = position;
-      storyState.speed += (speed - storyState.speed) * (1 - Math.exp(-10 * dt));
-
-      track.style.transform = `translate3d(${-position * 100 * storyState.direction}vw,0,0)`;
-      // The blurred shapes behind the glass drift slower than the track
-      ambient?.style.setProperty('--p', position.toFixed(4));
-
       // Scroll cue: shown at the start, and again after idling at a stop
       if (Math.abs(raw - lastRaw) > 0.0005) lastMove = now;
       lastRaw = raw;
-      const idle = (now - lastMove) / 1000;
-      const showCue = position < 0.05 || (idle > CUE_IDLE && Math.round(position) < last);
-      if (showCue !== cueVisible && cueRef.current) {
+      storyState.idle = (now - lastMove) / 1000 > CUE_IDLE;
+      const showCue = position < 0.05 || (storyState.idle && Math.round(position) < last);
+      if (showCue !== cueVisible) {
         cueVisible = showCue;
-        cueRef.current.toggleAttribute('data-visible', showCue);
+        cueRef.current?.toggleAttribute('data-visible', showCue);
       }
-      if (fillRef.current) fillRef.current.style.transform = `scaleX(${last ? position / last : 1})`;
+
+      // A light follow keeps travel smooth when the wheel moves in steps
+      const next = position < 0 ? target : position + (target - position) * (1 - Math.exp(-12 * dt));
+      position = Math.abs(next - target) < 0.0004 ? target : next;
+      storyState.position = position;
+      if (position === drawn) return;
+      drawn = position;
+
+      const shift = -position * 100 * storyState.direction;
+      track.style.transform = `translate3d(${shift}vw,0,0)`;
+      for (const { el, depth } of ridges) el.style.transform = `translate3d(${shift * depth}vw,0,0)`;
+      if (fillRef.current) fillRef.current.style.transform = `scaleX(${position / last})`;
+      ambient?.style.setProperty('--p', position.toFixed(3));
 
       const nearest = Math.round(position);
       markActive(Math.abs(position - nearest) < ARRIVE ? nearest : -1);
-      frame = requestAnimationFrame(tick);
+      markShown();
+      if (nearest !== railed) {
+        railed = nearest;
+        setCurrent(nearest);
+      }
     };
 
     gotoRef.current = (index, smooth = true) => {
@@ -151,14 +195,14 @@ export function StoryStage({
       });
     };
 
-    // In-page links (header "Contact", hash URLs) jump to the matching stop
-    const indexFromHash = (hash: string) => {
-      if (hash.length < 2) return -1;
-      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-      const panel = target?.closest<HTMLElement>('[data-chapter]');
+    const indexOfNode = (node: Element | null | undefined) => {
+      const panel = node?.closest<HTMLElement>('[data-chapter]');
       return panel && track.contains(panel) ? Number(panel.dataset.chapter) : -1;
     };
+    const indexFromHash = (hash: string) =>
+      hash.length < 2 ? -1 : indexOfNode(document.getElementById(decodeURIComponent(hash.slice(1))));
 
+    // In-page links (header "Contact", hash URLs) jump to the matching stop
     const onClick = (e: MouseEvent) => {
       const anchor = (e.target as Element | null)?.closest?.('a[href*="#"]') as HTMLAnchorElement | null;
       if (!anchor || anchor.origin !== window.location.origin) return;
@@ -168,6 +212,12 @@ export function StoryStage({
       e.preventDefault();
       history.replaceState(null, '', anchor.hash);
       gotoRef.current(index);
+    };
+
+    // Tabbing to a link in another chapter walks there
+    const onFocus = (e: FocusEvent) => {
+      const index = indexOfNode(e.target as Element);
+      if (index >= 0 && index !== Math.round(position)) gotoRef.current(index, false);
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -187,30 +237,35 @@ export function StoryStage({
       }
     };
 
-    measure();
-    document.fonts?.ready.then(measure).catch(() => {});
+    measure(true);
+    document.fonts?.ready.then(() => measure(true)).catch(() => {});
     const initial = indexFromHash(window.location.hash);
     if (initial > 0) gotoRef.current(initial, false);
 
     frame = requestAnimationFrame(tick);
-    window.addEventListener('resize', measure);
+    window.addEventListener('resize', onResize);
     document.addEventListener('click', onClick, true);
+    track.addEventListener('focusin', onFocus);
     window.addEventListener('keydown', onKey);
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', onResize);
       document.removeEventListener('click', onClick, true);
+      track.removeEventListener('focusin', onFocus);
       window.removeEventListener('keydown', onKey);
       root.style.removeProperty('--story-height');
       ambient?.style.removeProperty('--p');
       track.style.transform = '';
       panels.forEach((panel) => {
         panel.removeAttribute('data-active');
+        panel.removeAttribute('data-shown');
         panel.querySelector<HTMLElement>('.chapter-card')?.style.removeProperty('zoom');
       });
+      storyState.position = 0;
+      storyState.idle = false;
     };
-  }, [enabled, count, chapters]);
+  }, [enabled, count]);
 
   return (
     <div
@@ -219,14 +274,15 @@ export function StoryStage({
       style={{ '--chapters': count } as React.CSSProperties}
     >
       <script dangerouslySetInnerHTML={{ __html: ENABLE_SCRIPT }} />
-      <div className="story-sticky">
+      <div ref={stickyRef} className="story-sticky">
+        <Mountains />
         <div className="story-ground" aria-hidden="true" />
         <div ref={trackRef} className="story-track">
           <div className="story-ticks" aria-hidden="true" />
           {children}
         </div>
         <div className="story-character" aria-hidden="true">
-          {enabled ? <StoryCharacter chapters={chapters} /> : null}
+          <StoryCharacter chapters={chapters} enabled={enabled} />
         </div>
         <div ref={cueRef} className="story-cue" aria-hidden="true">
           <span className={touch ? 'story-cue-swipe' : 'story-cue-mouse'} />
@@ -240,12 +296,12 @@ export function StoryStage({
             <button
               key={chapter.id}
               type="button"
-              aria-current={current === i ? 'step' : undefined}
               dir="auto"
+              aria-current={current === i ? 'step' : undefined}
               onClick={() => gotoRef.current(i)}
             >
               <span>{String(i + 1).padStart(2, '0')}</span>
-              {chapter.label}
+              <b>{chapter.label}</b>
             </button>
           ))}
         </nav>

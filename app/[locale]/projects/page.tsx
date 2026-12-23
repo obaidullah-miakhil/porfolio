@@ -5,8 +5,8 @@ import { getGitHubRepos } from '@/lib/github';
 import { RepoCard, WebsiteCard } from '@/components/ProjectCards';
 import { profile } from '@/content/profile';
 import { buildPageMetadata } from '@/lib/seo';
-import { SupervisedProjectsSection } from '@/components/SupervisedProjectsSection';
-import { PageHero, PageSection, StatPanel } from '@/components/page/PageParts';
+import { StudentProjects } from '@/components/StudentProjects';
+import { PageHero, PageSection, StatStrip } from '@/components/page/PageParts';
 
 export async function generateMetadata({
   params,
@@ -32,7 +32,13 @@ export default async function ProjectsPage({
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: 'projectsPage' });
+  const tStudents = await getTranslations({ locale, namespace: 'students' });
   const { repos, publicRepoCount } = await getGitHubRepos();
+  // Registration numbers stay on the server: the page needs only names
+  const studentProjects = profile.supervisedStudentProjects.map((project) => ({
+    ...project,
+    members: project.members.map(({ name }) => ({ name })),
+  }));
 
   return (
     <div className="page">
@@ -46,18 +52,24 @@ export default async function ProjectsPage({
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </a>
         }
-        aside={
-          <StatPanel
-            stats={[
-              { value: String(publicRepoCount), label: t('publicReposLabel') },
-              { value: String(profile.websitesBuilt.length), label: t('websitesHeading') },
-              { value: profile.supervisedProjectsTotal, label: t('supervisedLabel') },
-            ]}
-          />
-        }
+        figure={{ gesture: 'laptop', scene: 'building' }}
       />
 
-      <PageSection id="repos" index={1} title={t('repositoriesHeading')} intro={<p className="body-text">{t('githubBlockSubtitle')}</p>}>
+      <StatStrip
+        stats={[
+          { value: profile.supervisedProjectsTotal, label: t('supervisedLabel') },
+          { value: profile.studentsTaught, label: t('studentsLabel') },
+          { value: String(publicRepoCount), label: t('publicReposLabel') },
+          { value: String(profile.websitesBuilt.length), label: t('websitesHeading') },
+        ]}
+      />
+
+      <PageSection
+        id="repositories"
+        index={1}
+        title={t('repositoriesHeading')}
+        intro={<p dir="auto">{t('githubBlockSubtitle')}</p>}
+      >
         <div className="card-grid">
           {repos.map((repo) => (
             <RepoCard key={repo.slug} repo={repo} />
@@ -73,7 +85,14 @@ export default async function ProjectsPage({
         </div>
       </PageSection>
 
-      <SupervisedProjectsSection sectionNumber="03" />
+      <PageSection
+        id="student-projects"
+        index={3}
+        title={tStudents('heading')}
+        intro={<p dir="auto">{tStudents('intro')}</p>}
+      >
+        <StudentProjects projects={studentProjects} />
+      </PageSection>
     </div>
   );
 }

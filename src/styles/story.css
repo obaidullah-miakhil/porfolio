@@ -1,0 +1,911 @@
+/* --------------------------------------------------------------------------
+   The home story
+
+   Without the story-js class (no JavaScript, or reduced motion) chapters
+   stack as a plain page. With it, vertical scroll drives a horizontal walk:
+   .story is made tall, .story-sticky pins the stage, the track slides.
+
+   Everything on the ground shares one scale: --m is a metre next to him.
+   -------------------------------------------------------------------------- */
+.story {
+  --ground-y: 80svh;
+  --feet-x: 22vw;
+  /* The camera shows 2.62 m and puts the floor 84% of the way down */
+  --stage-h: calc((var(--ground-y) - var(--header-h) - 6px) / 0.84);
+  --m: calc(var(--stage-h) / 2.62);
+  position: relative;
+}
+
+.story-sticky {
+  position: relative;
+}
+
+.story-track {
+  display: flex;
+  flex-direction: column;
+}
+
+.story-character,
+.story-ground,
+.story-ticks,
+.story-rail,
+.story-cue,
+.chapter-marker,
+.scene,
+.ridge {
+  display: none;
+}
+
+/* ---- Stacked ---- */
+.chapter {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 680px);
+  gap: 5vw;
+  align-items: center;
+  justify-content: center;
+  padding: 72px var(--gutter);
+}
+
+.chapter + .chapter {
+  border-top: 1px solid var(--hairline);
+}
+
+.chapter-still {
+  width: 100%;
+  height: auto;
+}
+
+.chapter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: clamp(20px, 2.5vw, 38px);
+  border-radius: 26px;
+}
+
+@media (max-width: 700px) {
+  .chapter {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 40px;
+  }
+
+  .chapter-still {
+    width: 190px;
+    margin-bottom: -20px;
+  }
+}
+
+/* ---- The walk ---- */
+html.story-js .story {
+  height: var(--story-height, 975svh);
+}
+
+html.story-js .story-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-top: calc(var(--header-h) * -1);
+  overflow: clip;
+}
+
+html.story-js .story-track {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  flex-direction: row;
+  width: calc(var(--chapters) * 100vw);
+  will-change: transform;
+}
+
+html.story-js .chapter {
+  display: block;
+  flex: 0 0 100vw;
+  height: 100%;
+  padding: 0;
+  border: 0;
+}
+
+html.story-js .chapter-still {
+  display: none;
+}
+
+html.story-js .chapter-body {
+  position: absolute;
+  /* Above the scenery of this chapter and the next */
+  z-index: 1;
+  inset-inline-start: 44vw;
+  width: min(50vw, 680px);
+  top: calc(var(--header-h) + 2vh);
+  height: calc(var(--ground-y) - var(--header-h) - 5vh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+html.story-js .chapter-card {
+  gap: clamp(0.8rem, 2vh, 1.4rem);
+  flex-shrink: 0;
+}
+
+/* ---- Landscape ---- */
+html.story-js .ridge {
+  display: block;
+  position: absolute;
+  inset-inline-start: 0;
+  overflow: visible;
+  will-change: transform;
+}
+
+html.story-js .ridge-far {
+  width: calc(100vw + (var(--chapters) - 1) * 22vw);
+  height: calc(var(--stage-h) * 0.5);
+  top: calc(var(--ground-y) - var(--stage-h) * 0.5);
+}
+
+html.story-js .ridge-near {
+  width: calc(100vw + (var(--chapters) - 1) * 45vw);
+  height: calc(var(--stage-h) * 0.22);
+  top: calc(var(--ground-y) - var(--stage-h) * 0.22);
+}
+
+[dir="rtl"] .ridge > g {
+  transform: scaleX(-1);
+  transform-origin: 500px 0;
+}
+
+.ridge * {
+  vector-effect: non-scaling-stroke;
+}
+
+.ridge polyline,
+.ridge-line {
+  fill: none;
+  stroke: rgba(74, 58, 44, 0.42);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.ridge .ridge-crease {
+  stroke: rgba(74, 58, 44, 0.2);
+}
+
+/* Opaque faces, so nearer peaks hide the ones behind */
+.ridge-face {
+  fill: #EFE9DE;
+}
+
+.ridge-shade {
+  fill: rgba(94, 62, 38, 0.07);
+}
+
+.ridge-near .ridge-face {
+  fill: #EBE3D5;
+}
+
+html.story-js .story-ground {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  top: var(--ground-y);
+  bottom: 0;
+  border-top: 1px solid var(--text);
+  background: rgba(94, 62, 38, 0.045);
+}
+
+html.story-js .story-ticks {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  top: var(--ground-y);
+  height: 8px;
+  opacity: 0.4;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8'%3E%3Cpath d='M0.5 0v8' stroke='%23141413'/%3E%3C/svg%3E") repeat-x;
+}
+
+/* Line drawings, in centimetres at his scale; see Scenery.tsx */
+html.story-js .scene {
+  display: block;
+  position: absolute;
+  height: calc(var(--m) * 2.16);
+  width: calc(var(--m) * 3.4);
+  top: calc(var(--ground-y) - var(--m) * 2.12);
+  inset-inline-start: calc(var(--feet-x) - var(--m) * 1.7);
+}
+
+.scene {
+  overflow: visible;
+  fill: none;
+  stroke: #3A342D;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scene * {
+  vector-effect: non-scaling-stroke;
+}
+
+[dir="rtl"] .scene {
+  transform: scaleX(-1);
+}
+
+.scene .wash {
+  fill: rgba(255, 252, 246, 0.72);
+}
+
+.scene .bore {
+  fill: rgba(222, 214, 200, 0.6);
+}
+
+.scene .spot {
+  fill: var(--accent);
+}
+
+.scene .arc {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.scene .sun {
+  fill: var(--accent);
+  stroke: none;
+}
+
+/* ---- Him ---- */
+html.story-js .story-character {
+  display: block;
+  position: absolute;
+  top: calc(var(--header-h) + 6px);
+  height: var(--stage-h);
+  width: calc(var(--stage-h) * 0.84);
+  inset-inline-start: calc(var(--feet-x) - var(--stage-h) * 0.42);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.story-live,
+.story-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.story-live {
+  opacity: 0;
+}
+
+.story-live[data-ready] {
+  opacity: 1;
+}
+
+.story-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.story-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+[dir="rtl"] .story-still,
+[dir="rtl"] .chapter-still,
+[dir="rtl"] .figure img {
+  transform: scaleX(-1);
+}
+
+.story-character-hit {
+  position: absolute;
+  top: 14%;
+  bottom: 16%;
+  left: 36%;
+  width: 28%;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---- Timeline labels ---- */
+html.story-js .chapter-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: absolute;
+  top: calc(var(--ground-y) + 18px);
+  inset-inline-start: var(--feet-x);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+html[dir="rtl"] .chapter-marker {
+  transform: translateX(50%);
+}
+
+.chapter-marker::before {
+  content: '';
+  position: absolute;
+  top: -24px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--text);
+  transition: background-color 300ms ease, border-color 300ms ease;
+}
+
+.chapter[data-active] .chapter-marker::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.chapter-marker strong {
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--text);
+}
+
+/* ---- Chapter rail ---- */
+html.story-js .story-rail {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  inset-inline: var(--gutter);
+  bottom: 14px;
+  height: 46px;
+  padding-inline: 22px;
+  z-index: 3;
+  border-radius: 999px;
+}
+
+.story-rail-line {
+  position: absolute;
+  inset-inline: 22px;
+  bottom: 7px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(20, 20, 19, 0.1);
+  overflow: hidden;
+}
+
+.story-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+[dir="rtl"] .story-rail-fill {
+  transform-origin: right;
+}
+
+.story-rail button {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0 5px;
+  border: 0;
+  background: none;
+  font-size: 0.84rem;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 160ms ease;
+}
+
+.story-rail button b {
+  font-weight: 450;
+}
+
+.story-rail button:hover,
+.story-rail button[aria-current="step"] {
+  color: var(--text);
+}
+
+.story-rail button[aria-current="step"] b {
+  font-weight: 650;
+}
+
+.story-rail button span {
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+  margin-inline-end: 6px;
+}
+
+/* ---- Scroll cue ---- */
+html.story-js .story-cue {
+  display: inline-flex;
+  position: absolute;
+  left: 50%;
+  bottom: 74px;
+  z-index: 3;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px 7px 11px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  background: var(--glass-bg-strong);
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 400ms ease, transform 400ms ease;
+  pointer-events: none;
+}
+
+html.story-js .story-cue[data-visible] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.story-cue-mouse {
+  position: relative;
+  width: 16px;
+  height: 24px;
+  border: 1.5px solid var(--text);
+  border-radius: 9px;
+}
+
+.story-cue-mouse::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 3px;
+  height: 6px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: cueWheel 1.6s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+
+.story-cue-swipe {
+  position: relative;
+  width: 14px;
+  height: 24px;
+}
+
+.story-cue-swipe::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  inset-block: 2px;
+  width: 1.5px;
+  margin-left: -0.75px;
+  background: rgba(20, 20, 19, 0.25);
+}
+
+.story-cue-swipe::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: cueSwipe 1.6s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+
+@keyframes cueWheel {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(8px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+@keyframes cueSwipe {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(-12px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+/* ---- Chapter type ---- */
+.chapter-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.chapter-eyebrow::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.chapter-title {
+  font-size: clamp(2.1rem, 4.2vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.chapter-title em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+[dir="rtl"] .chapter-title,
+[dir="rtl"] .page-title {
+  line-height: 1.35;
+}
+
+.chapter-text {
+  font-size: clamp(1rem, 1.18vw, 1.15rem);
+  line-height: 1.55;
+  max-width: 34em;
+}
+
+.chapter-stat {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.chapter-stat-value {
+  font-size: clamp(2.8rem, 5.6vw, 5.4rem);
+  font-weight: 750;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  /* Keep "250+" and "92.98%" in reading order inside right-to-left text */
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.chapter-stat-caption {
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--muted);
+  max-width: 24em;
+}
+
+.chapter-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.4rem;
+}
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.shortcuts > span {
+  margin-inline-end: 4px;
+}
+
+.build-list {
+  border-top: 1px solid var(--text);
+}
+
+.build-list li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0 0.75rem;
+  align-items: baseline;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.build-list .mono {
+  font-size: 0.84rem;
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.build-list h3 {
+  font-size: 1.1rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.build-list p {
+  grid-column: 2;
+  font-size: 0.93rem;
+  color: var(--muted);
+}
+
+/* ---- Text motion: once, when a chapter arrives ---- */
+html.story-js .chapter .w > span {
+  transform: translateY(118%);
+  transition: transform 800ms var(--ease-out);
+  transition-delay: calc(var(--i) * 45ms);
+}
+
+/* The first headline doesn't wait for a script to notice it */
+html.story-js .chapter[data-chapter="0"] .w > span {
+  animation: wordRise 900ms var(--ease-out) both;
+  animation-delay: calc(80ms + var(--i) * 45ms);
+}
+
+html.story-js .chapter .rise {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 600ms ease, transform 700ms var(--ease-out);
+  transition-delay: calc(260ms + var(--d, 0) * 90ms);
+}
+
+html.story-js .chapter .meter-fill {
+  transform: scaleX(0);
+  transition: transform 1400ms var(--ease-out) 500ms;
+}
+
+html.story-js .chapter[data-shown] .w > span,
+html.story-js .chapter[data-shown] .rise,
+html.story-js .chapter[data-shown] .meter-fill {
+  opacity: 1;
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   Portrait phones and tablets: character on top, chapter card below
+   -------------------------------------------------------------------------- */
+@media (max-width: 820px), (max-aspect-ratio: 4/5) {
+  .story {
+    --ground-y: 41svh;
+    --feet-x: 50vw;
+  }
+
+  html.story-js .chapter-body {
+    inset-inline: 4vw;
+    width: auto;
+    top: calc(var(--ground-y) + 44px);
+    height: auto;
+    bottom: 72px;
+    justify-content: flex-start;
+  }
+
+  html.story-js .chapter-card {
+    gap: 0.75rem;
+    padding: 18px 20px 20px;
+    border-radius: 22px;
+  }
+
+  html.story-js .chapter-marker {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    top: calc(var(--ground-y) + 12px);
+  }
+
+  .chapter-marker::before {
+    top: -18px;
+    inset-inline-start: calc(50% - 5.5px);
+  }
+
+  .chapter-title {
+    font-size: clamp(1.55rem, min(7.4vw, 4.3svh), 2.9rem);
+  }
+
+  .chapter-text {
+    font-size: clamp(0.92rem, min(3.9vw, 2.05svh), 1.15rem);
+    line-height: 1.48;
+  }
+
+  .chapter-stat-value {
+    font-size: clamp(2.1rem, min(11vw, 6.2svh), 4rem);
+  }
+
+  /* On the ground line, clear of the card */
+  html.story-js .story-cue {
+    left: auto;
+    bottom: auto;
+    inset-inline-end: 4vw;
+    top: calc(var(--header-h) + 14px);
+    transform: translateY(-8px);
+  }
+
+  html.story-js .story-cue[data-visible] {
+    transform: none;
+  }
+
+  /* Inactive stops shrink to dots; only the current chapter is labelled */
+  html.story-js .story-rail {
+    padding-inline: 14px;
+  }
+
+  .story-rail-line {
+    inset-inline: 20px;
+  }
+
+  .story-rail button:not([aria-current="step"]) {
+    flex: 0 0 24px;
+    font-size: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .story-rail button:not([aria-current="step"]) > * {
+    display: none;
+  }
+
+  .story-rail button:not([aria-current="step"])::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(20, 20, 19, 0.28);
+  }
+
+  .story-rail button[aria-current="step"] {
+    padding-inline: 8px;
+  }
+
+  .hide-mobile,
+  .build-list p,
+  .chapter-text-extra {
+    display: none;
+  }
+
+  .shortcuts > span {
+    flex-basis: 100%;
+  }
+
+  .shortcuts {
+    gap: 6px;
+  }
+
+  .shortcuts .chip {
+    padding-inline: 12px;
+  }
+}
+
+/* Tablets in portrait have room for more */
+@media (min-width: 600px) and (max-aspect-ratio: 4/5) {
+  html.story-js .chapter-body {
+    inset-inline: 10vw;
+  }
+
+  html.story-js .chapter-card {
+    padding: 30px 34px;
+    gap: 1.1rem;
+  }
+
+  .hide-mobile,
+  .chapter-text-extra {
+    display: revert;
+  }
+
+  .build-list p {
+    display: block;
+  }
+}
+
+/* Short phones in portrait: smaller figure, tighter card */
+@media (max-width: 599px) and (max-height: 780px) and (max-aspect-ratio: 4/5) {
+  .story {
+    --ground-y: 36svh;
+  }
+
+  html.story-js .chapter-body {
+    top: calc(var(--ground-y) + 40px);
+    bottom: 68px;
+  }
+
+  html.story-js .chapter-card {
+    gap: 0.55rem;
+    padding: 14px 16px 16px;
+  }
+
+  .chapter-stat-caption {
+    font-size: 0.8rem;
+  }
+
+  .story .btn-primary,
+  .story .btn-quiet {
+    min-height: 40px;
+  }
+
+  .build-list li {
+    padding: 0.45rem 0;
+  }
+}
+
+/* Phones in landscape: short screens, so everything tightens */
+@media (max-height: 560px) and (min-aspect-ratio: 4/5) {
+  :root {
+    --header-h: 52px;
+  }
+
+  .story {
+    --ground-y: 82svh;
+    --feet-x: 19vw;
+  }
+
+  html.story-js .chapter-body {
+    inset-inline-start: 38vw;
+    width: 58vw;
+    top: calc(var(--header-h) + 6px);
+    height: calc(var(--ground-y) - var(--header-h) - 14px);
+  }
+
+  html.story-js .chapter-card {
+    gap: 0.45rem;
+    padding: 12px 18px 14px;
+    border-radius: 18px;
+  }
+
+  .chapter-eyebrow,
+  .chapter-stat-caption {
+    font-size: 0.75rem;
+  }
+
+  .chapter-title {
+    font-size: clamp(1.2rem, 3.1vw, 1.8rem);
+  }
+
+  .chapter-text {
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+
+  .chapter-stat-value {
+    font-size: clamp(1.7rem, 4.6vw, 2.6rem);
+  }
+
+  .story .btn-primary,
+  .story .btn-quiet {
+    min-height: 34px;
+    padding: 0 14px;
+    font-size: 0.82rem;
+  }
+
+  .story .chip {
+    min-height: 30px;
+    font-size: 0.78rem;
+  }
+
+  .story .contact-email {
+    font-size: 1rem;
+  }
+
+  .build-list li {
+    padding: 0.3rem 0;
+  }
+
+  .build-list h3 {
+    font-size: 0.9rem;
+  }
+
+  html.story-js .chapter-marker,
+  .hide-mobile,
+  .meter,
+  .build-list p,
+  .chapter-text-extra {
+    display: none;
+  }
+
+  html.story-js .story-rail {
+    height: 34px;
+    bottom: 6px;
+  }
+
+  .story-rail button {
+    font-size: 0.74rem;
+  }
+
+  html.story-js .story-cue {
+    left: 19vw;
+    bottom: 46px;
+  }
+}

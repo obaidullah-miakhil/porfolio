@@ -28,16 +28,15 @@ export const SEO_KEYWORDS: string[] = [
   'machine learning engineer',
   'deep learning researcher',
   'medical AI',
-  'intracranial hemorrhage detection',
-  'NLP',
-  'large language models',
-  'low-resource NLP',
-  'Pashto NLP',
-  'explainable AI',
+  'reliable machine learning',
   'uncertainty quantification',
+  'selective prediction',
+  'intracranial hemorrhage detection',
+  'medical image analysis',
+  'large language models',
   'claim denial prediction',
   'PhD applicant artificial intelligence',
-  'prospective PhD candidate',
+  'Haripur',
   'Islamabad',
   'Pakistan',
   'PAF-IAST',
@@ -82,6 +81,13 @@ export function buildPageMetadata({
   const languages = buildLanguageAlternates(pathname);
   const ogLocale = OG_LOCALE_MAP[(locale as Locale) || 'en'] ?? 'en_US';
   const isProd = isProductionEnv();
+  // Pre-rendered in a browser, which lays out Arabic script correctly
+  const shareImage = {
+    url: `/og/${locale}.jpg`,
+    width: 1200,
+    height: 630,
+    alt: `${profile.name}, ${profile.roleLine}`,
+  };
   const gscVerification =
     process.env.NEXT_PUBLIC_GSC_VERIFICATION || profile.gscToken;
 
@@ -113,11 +119,13 @@ export function buildPageMetadata({
       siteName: profile.name,
       title,
       description,
+      images: [shareImage],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      images: [shareImage.url],
     },
   };
 
@@ -164,13 +172,13 @@ export function buildHomeJsonLd(locale: string) {
           familyName: profile.familyName,
           jobTitle: profile.roleLine,
           description:
-            'Obaidullah Miakhil is an AI engineer and machine learning researcher working on medical AI, deep learning and NLP. Prospective PhD candidate in Computer Science & Medical AI.',
+            'Obaidullah Miakhil is an AI engineer and machine learning researcher working on reliable deep learning: uncertainty quantification, robustness and rigorous evaluation, applied to medical imaging.',
           image: `${siteUrl}${profile.profilePhoto}`,
           url: siteUrl,
           email: profile.emailPrimary,
           address: {
             '@type': 'PostalAddress',
-            addressLocality: 'Islamabad',
+            addressLocality: 'Haripur',
             addressCountry: 'PK',
           },
           alumniOf: [
@@ -187,7 +195,8 @@ export function buildHomeJsonLd(locale: string) {
           affiliation: [
             {
               '@type': 'ResearchOrganization',
-              name: 'Sino-Park Centre of Artificial Intelligence (SPCAI)',
+              name: 'Sino-Pak Center for Artificial Intelligence (SPCAI)',
+              url: 'https://spcai.paf-iast.edu.pk/',
             },
             {
               '@type': 'CollegeOrUniversity',
@@ -195,15 +204,13 @@ export function buildHomeJsonLd(locale: string) {
             },
           ],
           knowsLanguage: ['ps', 'fa', 'en', 'ur'],
-          knowsAbout: [
-            'machine learning',
-            'deep learning',
-            'medical imaging',
-            'natural language processing',
-            'large language models',
-            'explainable AI',
-            'uncertainty quantification',
-          ],
+          knowsAbout: profile.researchInterests,
+          hasCredential: profile.certifications.map((c) => ({
+            '@type': 'EducationalOccupationalCredential',
+            name: c.title,
+            credentialCategory: 'certificate',
+            recognizedBy: { '@type': 'Organization', name: c.issuer },
+          })),
           award: profile.awards.map(
             (a) => `${a.year} — ${a.title} (${a.organisation})`
           ),

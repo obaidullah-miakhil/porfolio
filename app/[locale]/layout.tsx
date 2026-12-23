@@ -17,21 +17,14 @@ const vazirmatn = localFont({
   variable: '--font-vazirmatn',
   weight: '100 900',
   display: 'swap',
+  // Only right-to-left pages and a line in the footer need it
+  preload: false,
 });
 
 const bricolage = localFont({
   src: '../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2',
   variable: '--font-bricolage',
   weight: '200 800',
-  display: 'swap',
-});
-
-const plexMono = localFont({
-  src: [
-    { path: '../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2', weight: '400' },
-    { path: '../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2', weight: '500' },
-  ],
-  variable: '--font-plex-mono',
   display: 'swap',
 });
 
@@ -60,13 +53,6 @@ export async function generateMetadata({
     creator: profile.name,
     publisher: profile.name,
     keywords: SEO_KEYWORDS,
-    icons: {
-      icon: [
-        { url: '/icon.svg', type: 'image/svg+xml' },
-        { url: '/icon', type: 'image/png', sizes: '32x32' },
-      ],
-      apple: [{ url: '/apple-icon', sizes: '180x180', type: 'image/png' }],
-    },
     verification: {
       google: profile.gscToken || undefined,
     },
@@ -94,17 +80,13 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={dir}
-      className={`${vazirmatn.variable} ${bricolage.variable} ${plexMono.variable}`}
+      className={`${vazirmatn.variable} ${bricolage.variable}`}
       suppressHydrationWarning
     >
-      <body
-        className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)] antialiased"
-        suppressHydrationWarning
-      >
+      <body suppressHydrationWarning>
         <NextIntlClientProvider messages={messages} locale={locale}>
           {/* Soft shapes behind the glass; the home story drifts them as you walk */}
           <div className="ambient" aria-hidden="true">
-            <span />
             <span />
             <span />
             <span />
@@ -113,7 +95,7 @@ export default async function LocaleLayout({
             {tNav('skipToContent')}
           </a>
           <Header />
-          <main id="main-content" className="flex-1" suppressHydrationWarning>
+          <main id="main-content" tabIndex={-1}>
             {children}
           </main>
           <Footer />

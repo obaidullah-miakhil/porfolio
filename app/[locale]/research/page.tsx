@@ -1,9 +1,17 @@
 import type { Metadata } from 'next';
+import React from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowUpRight } from 'lucide-react';
-import { profile, getFeaturedPublication } from '@/content/profile';
+import {
+  profile,
+  countPublications,
+  getFeaturedPublication,
+  getGrade,
+  type PublicationStatus,
+} from '@/content/profile';
 import { buildPageMetadata, buildResearchJsonLd } from '@/lib/seo';
-import { PageHero, PageSection, StatPanel } from '@/components/page/PageParts';
+import { PageHero, PageSection, StatStrip } from '@/components/page/PageParts';
+import { CopyButton } from '@/components/page/CopyButton';
 
 export async function generateMetadata({
   params,
@@ -24,10 +32,10 @@ function Authors({ authors }: { authors: string[] }) {
   return (
     <bdi>
       {authors.map((author, i) => (
-        <span key={author}>
-          {author.includes('Miakhil') ? <strong className="text-[var(--text)]">{author}</strong> : author}
+        <React.Fragment key={author}>
+          {author.includes('Miakhil') ? <strong>{author}</strong> : author}
           {i < authors.length - 1 ? ', ' : ''}
-        </span>
+        </React.Fragment>
       ))}
     </bdi>
   );
@@ -42,43 +50,46 @@ export default async function ResearchPage({
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: 'researchPage' });
-  const tPub = await getTranslations({ locale, namespace: 'featuredPublication' });
-  const jsonLd = buildResearchJsonLd();
+  const tStatus = await getTranslations({ locale, namespace: 'status' });
   const paper = getFeaturedPublication();
-  const manuscripts = profile.publications.filter((p) => !p.isPublished);
-  const msCgpa = profile.education[0].gpa?.match(/[\d.]+/)?.[0] ?? '';
+  const unpublished: PublicationStatus[] = ['review', 'preparation'];
 
   return (
     <div className="page">
       <script
         id="research-jsonld"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildResearchJsonLd()) }}
       />
 
       <PageHero
         eyebrow={t('eyebrow')}
         title={t('heroTitle')}
         lead={t('intro')}
-        aside={
-          <StatPanel
-            stats={[
-              { value: '0.777', label: t('stats.prauc') },
-              { value: msCgpa, label: t('stats.cgpa') },
-              { value: String(profile.publications.length), label: t('stats.papers') },
-              { value: String(profile.researchProjects.length), label: t('stats.projects') },
-            ]}
-          />
-        }
+        figure={{ gesture: 'present', scene: 'question' }}
+      />
+
+      <StatStrip
+        stats={[
+          { value: '0.983', label: t('stats.auroc') },
+          { value: '752,802', label: t('stats.slices') },
+          {
+            value: String(profile.publications.length),
+            label: t('stats.papers', {
+              published: countPublications('published'),
+              review: countPublications('review'),
+              preparation: countPublications('preparation'),
+            }),
+          },
+          { value: getGrade('ms-ai'), label: t('stats.cgpa') },
+        ]}
       />
 
       <PageSection id="publications" index={1} title={t('publicationsHeading')}>
         <article className="panel feature-paper">
           <div className="feature-paper-main">
             <div className="pill-row">
-              <span className="pill pill-accent">
-                <bdi>{paper.status}</bdi>
-              </span>
+              <span className="pill pill-accent">{tStatus('published')}</span>
               {paper.badges?.map((badge) => (
                 <span key={badge} className="pill">
                   <bdi>{badge}</bdi>
@@ -93,7 +104,8 @@ export default async function ResearchPage({
             </p>
             <p className="meta-line">
               <bdi>
-                {paper.venue}, vol. {paper.volume}, article {paper.articleNumber} · {paper.publishedDate}
+                <cite>{paper.venue}</cite>, vol. {paper.volume}, article {paper.articleNumber} ·{' '}
+                {paper.publishedDate}
                 {paper.funding ? ` · ${paper.funding}` : ''}
               </bdi>
             </p>
@@ -102,39 +114,53 @@ export default async function ResearchPage({
             </p>
             <div className="chapter-links">
               <a className="btn-primary" href={`https://doi.org/${paper.doi}`} target="_blank" rel="noopener noreferrer">
-                {tPub('readPaper')}
+                {t('readPaper')}
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </a>
-              <span className="chapter-stat-caption">doi:{paper.doi}</span>
+              {paper.bibtex ? (
+                <CopyButton text={paper.bibtex} label={t('copyCitation')} done={t('copied')} />
+              ) : null}
             </div>
           </div>
           <div className="feature-paper-stat">
-            <span className="chapter-stat-value">0.777</span>
+            <span className="big-number">0.777</span>
+            <div
+              className="meter meter-static"
+              aria-hidden="true"
+              style={{ '--score': 0.777, '--baseline': 0.33 } as React.CSSProperties}
+            >
+              <span className="meter-fill" />
+              <span className="meter-mark" />
+            </div>
             <span className="chapter-stat-caption" dir="auto">
               {t('stats.praucDetail')}
             </span>
           </div>
         </article>
 
-        <ul className="panel row-list">
-          {manuscripts.map((pub) => (
-            <li key={pub.id}>
-              <span className="pill">
-                <bdi>{pub.status}</bdi>
-              </span>
-              <div>
-                <h3 className="row-title">
-                  <bdi>{pub.title}</bdi>
-                </h3>
-                <p className="meta-line">
-                  <bdi>
-                    {pub.venue} · {pub.year}
-                  </bdi>
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        {unpublished.map((status) => (
+          <div key={status} className="publication-group">
+            <h3 className="group-title" dir="auto">
+              {tStatus(status)}
+              <span>{countPublications(status)}</span>
+            </h3>
+            <ol className="panel row-list">
+              {profile.publications
+                .filter((pub) => pub.status === status)
+                .map((pub) => (
+                  <li key={pub.id}>
+                    <h4 className="row-title">
+                      <bdi>{pub.title}</bdi>
+                    </h4>
+                    <p className="meta-line">
+                      <Authors authors={pub.authors} />
+                      {pub.authors[0].includes('Miakhil') ? <> · {t('firstAuthor')}</> : null}
+                    </p>
+                  </li>
+                ))}
+            </ol>
+          </div>
+        ))}
       </PageSection>
 
       <PageSection id="research-projects" index={2} title={t('projectsHeading')}>
@@ -147,15 +173,15 @@ export default async function ResearchPage({
               <h3 className="row-title">
                 <bdi>{project.title}</bdi>
               </h3>
+              <p className="body-text">
+                <bdi>{project.description}</bdi>
+              </p>
               {project.supervisor ? (
                 <p className="meta-line">
                   {t('supervisorLabel')} <bdi>{project.supervisor}</bdi>
                 </p>
               ) : null}
-              <p className="body-text">
-                <bdi>{project.description}</bdi>
-              </p>
-              <div className="pill-row">
+              <div className="pill-row card-foot">
                 {project.metricsOrMethods.map((m) => (
                   <span key={m} className="pill">
                     <bdi>{m}</bdi>
@@ -167,33 +193,42 @@ export default async function ResearchPage({
         </div>
       </PageSection>
 
-      <PageSection id="talks" index={3} title={t('talksHeading')}>
+      <PageSection id="interests" index={3} title={t('interestsHeading')}>
+        <ul className="interest-list">
+          {profile.researchInterests.map((interest) => (
+            <li key={interest}>
+              <bdi>{interest}</bdi>
+            </li>
+          ))}
+        </ul>
+      </PageSection>
+
+      <PageSection id="teaching" index={4} title={t('teachingHeading')}>
         <div className="card-grid">
-          <ul className="panel row-list row-list-plain">
-            {profile.talksAndConferences.map((talk) => (
-              <li key={talk.id}>
-                <span className="section-index">
-                  <bdi>{talk.date}</bdi>
-                </span>
-                <div>
-                  <h3 className="row-title">
-                    <bdi>{talk.title}</bdi>
-                  </h3>
-                  <p className="meta-line">
-                    <bdi>{talk.venue}</bdi>
-                  </p>
-                </div>
+          <ul className="panel row-list">
+            {profile.teachingAndService.map((item) => (
+              <li key={item}>
+                <p className="body-text">
+                  <bdi>{item}</bdi>
+                </p>
               </li>
             ))}
           </ul>
           <div className="panel">
-            <h3 className="row-title mb-4" dir="auto">
-              {t('teachingHeading')}
+            <h3 className="row-title" dir="auto">
+              {t('talksHeading')}
             </h3>
-            <ul className="bullet-list">
-              {profile.teachingAndService.map((item) => (
-                <li key={item}>
-                  <bdi>{item}</bdi>
+            <ul className="row-list">
+              {profile.talksAndConferences.map((talk) => (
+                <li key={talk.id}>
+                  <p className="body-text">
+                    <bdi>{talk.title}</bdi>
+                  </p>
+                  <p className="meta-line">
+                    <bdi>
+                      {talk.venue} · {talk.date}
+                    </bdi>
+                  </p>
                 </li>
               ))}
             </ul>

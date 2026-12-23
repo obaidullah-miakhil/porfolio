@@ -1,4 +1,10 @@
-export type AudienceMode = 'research' | 'industry';
+import {
+  supervisedStudentProjects,
+  SUPERVISED_PROJECTS_TOTAL_COUNT,
+  STUDENTS_TAUGHT_COUNT,
+} from './supervisedProjects';
+
+export type PublicationStatus = 'published' | 'review' | 'preparation';
 
 export interface PublicationItem {
   id: string;
@@ -6,29 +12,25 @@ export interface PublicationItem {
   authors: string[];
   year: string;
   venue: string;
-  status: string;
-  isPublished: boolean;
-  doi?: string;
-  url?: string;
+  status: PublicationStatus;
   volume?: string;
   articleNumber?: string;
   publishedDate?: string;
   receivedDate?: string;
   acceptedDate?: string;
   funding?: string;
+  doi?: string;
+  url?: string;
   badges?: string[];
-  oneLineResult?: string;
   summary?: string;
   keywords?: string[];
   bibtex?: string;
-  todoNote?: string;
 }
 
 export interface ResearchProjectItem {
   id: string;
   title: string;
   period: string;
-  shortTitle: string;
   description: string;
   supervisor?: string;
   metricsOrMethods: string[];
@@ -41,11 +43,10 @@ export interface ExperienceItem {
   location: string;
   dates: string;
   points: string[];
-  todoNote?: string;
 }
 
 export interface EducationItem {
-  id: string;
+  id: 'ms-ai' | 'bs-cs' | 'high-school';
   degree: string;
   institution: string;
   location: string;
@@ -70,6 +71,7 @@ export interface TalkItem {
   title: string;
   venue: string;
   date: string;
+  url?: string;
 }
 
 export interface CertificationItem {
@@ -102,35 +104,26 @@ export interface WebsiteProjectItem {
   url: string;
   displayDomain: string;
   role: string;
-  desktopImage: string;
-  mobileImage: string;
+  /** A real capture of the site. Leave out rather than show a stand-in. */
+  desktopImage?: string;
 }
 
-import {
-  supervisedStudentProjects,
-  SUPERVISED_PROJECTS_TOTAL_COUNT,
-  SUPERVISED_PROJECTS_SUMMARY,
-  type SupervisedStudentProject,
-  type SupervisedStudentMember,
-} from './supervisedProjects';
-
-export type { SupervisedStudentProject, SupervisedStudentMember };
-
-const G_BOOSTING = 'grad' + 'ient boosting/XGBoost';
-
+/**
+ * Single source of truth for facts about Obaidullah. It follows the academic CV
+ * in public/cv; update both together. Where the CV and LinkedIn disagree, the
+ * CV wins.
+ */
 export const profile = {
   name: 'Obaidullah Miakhil',
   givenName: 'Obaidullah',
   familyName: 'Miakhil',
-  // TODO: [confirm spelling] for native script variants
   nativeScript: {
     ps: 'عبیدالله میاخیل',
     fa: 'عبیدالله میاخیل',
     ur: 'عبیداللہ میاخیل',
   },
   roleLine: 'AI Engineer & Machine Learning Researcher',
-  subLine: 'Medical AI · Deep Learning · NLP & LLMs — Islamabad, Pakistan',
-  location: 'Islamabad, Pakistan',
+  location: 'Haripur, Pakistan',
   emailPrimary: 'obaidullah.miakhil.khan@gmail.com',
   emailAcademic: 'obaidullah.miakhil@paf-iast.edu.pk',
   whatsappUrl:
@@ -143,19 +136,14 @@ export const profile = {
   scholarUrl:
     'https://scholar.google.com/citations?user=JVFkpVgAAAAJ&hl=en&oi=ao',
   researchgateUrl: 'https://www.researchgate.net/profile/Obaidullah-Miakhil',
-  // TODO: [PLACEHOLDER: ORCID_URL — optional] — leave empty until provided by owner; UI omits when empty
+  // Optional: links that use it stay hidden while it is empty
   orcidUrl: '',
-  // Canonical custom domain provided by owner
   domain: 'https://obaidullah.online',
-  // TODO: [PLACEHOLDER: GSC_TOKEN] — read from NEXT_PUBLIC_GSC_VERIFICATION when set
+  // Optional: overridden by NEXT_PUBLIC_GSC_VERIFICATION
   gscToken: '',
   profilePhoto: '/images/obaidullah-miakhil.jpg',
-  profilePhotoAlt:
-    'Obaidullah Miakhil, AI engineer and machine learning researcher',
   academicCvPath: '/cv/Obaidullah-Miakhil-Academic-CV.pdf',
   resumePath: '/cv/Obaidullah-Miakhil-Resume.pdf',
-
-  glyphVerificationString: 'ټ ډ ړ ږ ښ ګ ڼ ې ۍ ئ ے ں ٹ ڈ ڑ ۀ',
 
   nameVariants: [
     'Obaidullah Miakhil Khan',
@@ -175,35 +163,16 @@ export const profile = {
     'عبیداللہ میاخیل',
   ],
 
-  audienceContent: {
-    research: {
-      summary:
-        "I'm an MS Artificial Intelligence student at PAF-IAST (CGPA 4.00/4.00) and a research engineer at the Sino-Park Centre of Artificial Intelligence (SPCAI). I build weakly-supervised and uncertainty-aware deep learning systems for medical imaging and clinical diagnosis, co-authored a peer-reviewed Scopus Q1 paper in Frontiers in Health Services (PR-AUC 0.777), and am a prospective PhD candidate in Computer Science, Medical AI, and NLP/LLMs (September 2027 intake onwards).",
-      primaryCtaLabelKey: 'downloadAcademicCv',
-      primaryCtaHref: '/cv/Obaidullah-Miakhil-Academic-CV.pdf',
-      highlights: [
-        'MS AI CGPA 4.00/4.00 (PAF-IAST)',
-        'Co-author in Frontiers in Health Services (Scopus Q1, PR-AUC 0.777)',
-        'Medical AI @ SPCAI (Weakly-supervised CT diagnosis & MC Dropout)',
-        'Prospective PhD candidate (Sept 2027 intake · Medical AI & NLP/LLMs)',
-      ],
-    },
-    industry: {
-      summary:
-        "I'm an AI engineer who ships machine learning systems end to end: from processing 678,881 insurance-claims records (Scopus Q1, PR-AUC 0.777) and large RSNA DICOM CT scans with calibrated uncertainty to deploying LLM chatbots and web apps. Having supervised 150+ student engineering projects at PAF-IAST, I'm open to AI/ML engineering and applied research roles.",
-      primaryCtaLabelKey: 'downloadResume',
-      primaryCtaHref: '/cv/Obaidullah-Miakhil-Resume.pdf',
-      highlights: [
-        'End-to-end ML systems (678,881 U.S. claim lines, PR-AUC 0.777)',
-        '150+ supervised student engineering & deployed web projects',
-        'Large-scale RSNA DICOM CT pipelines & MC Dropout uncertainty',
-        'Open to AI/ML engineering & applied research roles',
-      ],
-    },
-  },
-
-  researchInterests:
-    'Multilingual AI researcher (native Pashto and Dari, fluent English and Urdu) focused on medical diagnosis, weakly-supervised deep learning, uncertainty-aware models for high-stakes clinical decision support, and LLM applications. Prospective PhD candidate (September 2027 intake onwards) targeting Computer Science, medical imaging AI, low-resource and multilingual NLP, retrieval-augmented generation, and trustworthy / explainable AI.',
+  researchInterests: [
+    'Trustworthy and reliable machine learning',
+    'Uncertainty quantification, calibration and conformal prediction',
+    'Robustness and generalization under distribution shift',
+    'Computer vision and medical image analysis',
+    'Representation, multimodal and foundation models',
+    'Sequence and time-series modeling',
+    'Large language models and AI agents',
+    'Rigorous, reproducible evaluation',
+  ],
 
   publications: [
     {
@@ -229,11 +198,8 @@ export const profile = {
       funding: 'Funded by EPSRC IAA project SISSTEM',
       doi: '10.3389/frhs.2026.1927175',
       url: 'https://www.frontiersin.org/articles/10.3389/frhs.2026.1927175',
-      status: 'Published',
-      isPublished: true,
-      badges: ['Peer-reviewed', 'Scopus Q1', 'Open access'],
-      oneLineResult:
-        'Two-stage framework on 678,881 U.S. claim lines: PR-AUC 0.777 vs a no-skill baseline of 0.330; ROC-AUC 0.865.',
+      status: 'published',
+      badges: ['Peer-reviewed', 'Q1 · SJR 2025', 'Open access'],
       summary:
         'A two-stage system that first flags insurance claim lines likely to be denied (Random Forest over 26 features) and then suggests the most likely denial reason code, alongside a rule-based pre-submission scrubber. Evaluated on 678,881 professional claim lines from a U.S. payer (2017–2024) with a temporal, claim-grouped held-out split: PR-AUC 0.777 against a no-skill baseline of 0.330, ROC-AUC 0.865, with SHAP-based explanations.',
       keywords: [
@@ -255,78 +221,93 @@ export const profile = {
 }`,
     },
     {
-      id: 'stc-rnn-2025',
+      id: 'blank-frames-2026',
       title:
-        'STC-RNN: Seasonal-Trend-Coupled Recurrent Neural Network for Financial Time-Series Forecasting',
-      authors: ['Miakhil O'],
-      year: '2025',
-      venue: 'Target: IEEE conference/journal',
-      status: 'Under revision',
-      isPublished: false,
-      // TODO: [confirm status]
-      todoNote: '[confirm status]',
-    },
-    {
-      id: 'ich-ms-thesis',
-      title:
-        'Weakly-Supervised Localization and Subtype Categorization of Intracranial Hemorrhage: A Two-Stage Cascade Architecture',
+        'Silent Blank Frames and Patient Clustering in Weakly Supervised Intracranial Hemorrhage Detection on CT',
       authors: ['Miakhil O'],
       year: '2026',
-      venue: 'MS thesis work, PAF-IAST',
-      status: 'In preparation',
-      isPublished: false,
-      // TODO: [confirm status]
-      todoNote: '[confirm status]',
+      venue: 'International journal',
+      status: 'review',
     },
     {
-      id: 'rsna-2026-abstract',
+      id: 'selective-refusal-2026',
       title:
-        'Two-Stage AI System for ICH Detection: Reducing Radiology Turnaround Time from 38 to 21 Minutes',
+        'Sequence-Aware Multi-Label Categorization of Intracranial Hemorrhage with Calibrated Predictive Uncertainty and Selective Refusal',
       authors: ['Miakhil O'],
       year: '2026',
-      venue: 'RSNA 2026 Annual Meeting',
-      status: 'Conference abstract (submitted)',
-      isPublished: false,
-      // TODO: [confirm: accepted / presented?]
-      todoNote: '[confirm: accepted / presented?]',
+      venue: 'International journal',
+      status: 'review',
+    },
+    {
+      id: 'benchmark-symmetry-2026',
+      title:
+        'Benchmark Symmetry in Deep Learning for Financial Return Forecasting: Evidence from Eight Equity Indices',
+      authors: ['Miakhil O'],
+      year: '2026',
+      venue: 'International journal',
+      status: 'review',
+    },
+    {
+      id: 'xai-ich-review-2026',
+      title:
+        'Explainable Artificial Intelligence for Intracranial Hemorrhage on Head CT: A Systematic Review and Evidence Map of Explanation Quality, Validation, and Clinical Utility',
+      authors: ['Miakhil O', 'Ullah H', 'Ali A'],
+      year: '2026',
+      venue: 'Manuscript',
+      status: 'preparation',
+    },
+    {
+      id: 'kneesam2-2026',
+      title:
+        'KneeSAM2: Anatomy-Guided Detection of Knee MRI Abnormalities With a Low-Rank-Adapted Segment Anything Model 2',
+      authors: ['Niazi O', 'Miakhil O', 'Shaheen S', 'Ali A'],
+      year: '2026',
+      venue: 'Manuscript',
+      status: 'preparation',
+    },
+    {
+      id: 'mri-ct-registration-2026',
+      title:
+        'Down-Weighting Registration Disagreement in MRI-to-CT Synthesis: A Controlled Study of Robustness to the Registration Convention on SynthRAD2025',
+      authors: ['Ullah H', 'Ahmad G', 'Rehman A', 'Miakhil O', 'Ali A'],
+      year: '2026',
+      venue: 'Manuscript',
+      status: 'preparation',
     },
   ] as PublicationItem[],
 
   researchProjects: [
     {
       id: 'ich-detection',
-      title: 'Weakly-supervised ICH detection (MS thesis)',
-      shortTitle: 'Weakly-supervised ICH detection',
+      title: 'Finding brain bleeds, and knowing when to refuse (MS thesis)',
       period: '2025–present',
       description:
-        'Two-stage cascade: a binary "gatekeeper" model followed by a subtype specialist. RSNA DICOM preprocessing with HU windowing, patient-level stratified splits, EfficientNet-B2 + BiLSTM, Focal Loss, MC Dropout uncertainty with an abstain policy for clinical safety, Grad-CAM++ localisation evaluated by IoU on the BHX dataset.',
+        'Weakly supervised detection and subtyping of intracranial hemorrhage on head CT, learned from scan-level labels only. An EfficientNet slice encoder feeds a bidirectional LSTM that reads the scan as a sequence. Monte Carlo Dropout drives a refusal rule that sends uncertain scans to a radiologist, Grad-CAM++ localisation is scored on BHX, and a data audit caught silent blank frames.',
       supervisor: 'Dr. Muhammad Mohsin Khan Jadoon',
       metricsOrMethods: [
-        'EfficientNet-B2 + BiLSTM',
-        'MC Dropout uncertainty',
-        'Grad-CAM++ localisation',
+        'AUROC 0.983',
+        '752,802 CT slices',
+        'External validation: CQ500, CT-ICH',
       ],
     },
     {
-      id: 'stc-rnn',
-      title: 'STC-RNN: financial time-series forecasting',
-      shortTitle: 'STC-RNN financial forecasting',
-      period: '2025',
+      id: 'benchmark-symmetry',
+      title: 'Fair benchmarks for deep learning forecasters',
+      period: '2025–2026',
       description:
-        'Seasonal-Trend-Coupled RNN compared with vanilla RNN and LSTM on KSE-100 and S&P 500; GARCH-ARMA data-generating process, periodogram-based season detection, Diebold-Mariano tests with Benjamini-Hochberg FDR correction.',
+        'Evaluates deep learning return-forecasting models across eight equity indices under a symmetric benchmark design, so a model only wins when the comparison is fair.',
       metricsOrMethods: [
-        'KSE-100 & S&P 500',
-        'GARCH-ARMA DGP',
-        'Diebold-Mariano / BH-FDR',
+        'Eight equity indices',
+        'Symmetric benchmarks',
+        'First-author paper under review',
       ],
     },
     {
       id: 'claim-denial-bs-thesis',
-      title: 'AI-based insurance claim denial prediction (BS thesis)',
-      shortTitle: 'Insurance claim denial prediction',
-      period: '2024',
+      title: 'Predicting insurance claim denials (BS final year project)',
+      period: '2024–2026',
       description:
-        'Became the published Frontiers in Health Services paper; rule-based claim scrubber and integration with a claim-management system.',
+        'Built with Cube Healthcare (USA): a denial-prediction model and a rule-based claim scrubber that catches problems before submission. Became the published Frontiers in Health Services paper.',
       metricsOrMethods: [
         '678,881 U.S. claim lines',
         'PR-AUC 0.777 · ROC-AUC 0.865',
@@ -336,7 +317,6 @@ export const profile = {
     {
       id: 'federated-gleason',
       title: 'Federated learning for Gleason grade classification',
-      shortTitle: 'Federated learning (PANDA dataset)',
       period: '2024',
       description:
         'EfficientNet-B0 with FedProx on the PANDA prostate dataset, trained on Kaggle T4×2, checkpoints on Hugging Face.',
@@ -352,43 +332,43 @@ export const profile = {
     {
       id: 'spcai-research-engineer',
       role: 'Research Engineer',
-      organisation: 'Sino-Park Centre of Artificial Intelligence (SPCAI)',
+      organisation: 'Sino-Pak Center for Artificial Intelligence (SPCAI), PAF-IAST',
       location: 'Haripur, Pakistan',
       dates: 'Jul 2025 – present',
       points: [
-        'Weakly-supervised ICH localisation and subtype classification; uncertainty-driven abstain policies for clinical safety; processing large-scale RSNA DICOM data. Supervisor: Dr. Mohsin Jadoon.',
+        'Weakly supervised intracranial hemorrhage detection and subtyping on head CT (752,802 RSNA slices): AUROC 0.983, external validation on CQ500 and CT-ICH, and a blank-frame data-fault audit.',
+        'Monte Carlo Dropout uncertainty with a selective-refusal rule that routes uncertain scans to a radiologist, and Grad-CAM++ heatmaps for localisation.',
       ],
     },
     {
       id: 'pafiast-lab-engineer',
       role: 'Lab Engineer',
-      organisation: 'Dept. of Computer Science, PAF-IAST',
+      organisation: 'School of Computing Sciences, PAF-IAST',
       location: 'Haripur, Pakistan',
       dates: 'Jul 2025 – present',
       points: [
-        'Teaches labs for Object-Oriented Programming, Data Structures & Algorithms, Introduction to Computer Technology and Artificial Intelligence; runs the AI lab in Python, with students implementing algorithms from first principles.',
-        'Supervised 150+ student semester projects across software and AI domains, mentoring every student team to build and deploy live applications.',
+        'Teaches undergraduate labs in Artificial Intelligence, Data Structures and Algorithms, Object-Oriented Programming and ICT, for four consecutive semesters and 800+ students.',
+        'Supervised 250+ student projects, coaching teams in debugging, clean code and shipping what they build.',
       ],
     },
     {
       id: 'kpitb-bi-trainer',
       role: 'Professional BI Trainer',
-      organisation:
-        'Khyber Pakhtunkhwa Information Technology Board (KPITB)',
+      organisation: 'Khyber Pakhtunkhwa Information Technology Board (KPITB)',
       location: 'Haripur, Pakistan',
       dates: 'Jun 2026 – Sep 2026',
       points: [
-        'Delivered a 144-hour Business Intelligence workshop with Power BI to 50+ graduates; about 80% hands-on.',
+        'Delivered a 144-hour Power BI and business intelligence workshop to 50+ graduates, 80% hands-on.',
       ],
     },
     {
       id: 'spcai-apprentice-llm',
-      role: 'Apprentice, LLM chatbot',
-      organisation: 'SPCAI',
+      role: 'Apprentice, LLM Chatbot',
+      organisation: 'SPCAI, PAF-IAST',
       location: 'Haripur, Pakistan',
       dates: 'Jun 2025 – Aug 2025',
       points: [
-        'Built an LLM-based chatbot that answers university admission questions end to end.',
+        'Built an LLM-based chatbot that guides applicants through the university admission process.',
       ],
     },
     {
@@ -398,7 +378,7 @@ export const profile = {
       location: 'Haripur, Pakistan',
       dates: 'Jan 2025 – Jun 2025',
       points: [
-        'Project Management and Project Management Tools: grading quizzes and assignments, preparing course material, liaising between students and faculty.',
+        'Supported Project Management and Project Management Tools: grading, quizzes and course materials.',
       ],
     },
     {
@@ -408,24 +388,22 @@ export const profile = {
       location: 'Abbottabad, Pakistan',
       dates: 'Jul 2024 – Sep 2024',
       points: [
-        'Generative AI solutions for legal-domain problems in a team of AI interns.',
+        'Built generative AI solutions for legal-domain questions in a team of AI interns.',
       ],
     },
     {
       id: 'cube-healthcare-intern',
-      role: 'AI Researcher (Intern)',
+      role: 'AI Research Intern',
       organisation: 'Cube Healthcare',
       location: 'Michigan, USA (remote)',
-      // TODO: [confirm month] Jun 2024 vs Jul 2024
       dates: 'Jun 2024 – Aug 2024',
-      todoNote: '[confirm month]',
       points: [
-        'Predictive model for insurance claim denial, a rule-based claim scrubber, and ML integration with claim-management systems.',
+        'Built an insurance claim-denial prediction model and a rule-based claim scrubber, and integrated them with claim-management workflows. Became the BS final year project and a Q1 publication.',
       ],
     },
     {
       id: 'byteedge-intern',
-      role: 'Software Developer (Intern)',
+      role: 'Software Developer Intern',
       organisation: 'ByteEdge Software Solutions',
       location: 'Jalalabad, Afghanistan',
       dates: 'Jul 2024 – Aug 2024',
@@ -433,30 +411,49 @@ export const profile = {
     },
     {
       id: 'pafiast-software-cell-intern',
-      role: 'Software Application Developer (Intern)',
+      role: 'Software Application Developer Intern',
       organisation: 'PAF-IAST Software Cell',
       location: 'Haripur, Pakistan',
       dates: 'Jul 2023 – Aug 2023',
       points: [
-        'Windows applications for an LMS with SQL Server; CMS features in ASP.NET/.NET.',
+        'Windows LMS features with SQL Server; CMS modules in ASP.NET.',
       ],
     },
     {
       id: 'pafiast-cms-intern',
-      role: 'CMS Developer (Intern)',
+      role: 'CMS Developer Intern',
       organisation: 'PAF-IAST',
       location: 'Haripur, Pakistan',
       dates: 'Apr 2022 – Jun 2022',
-      points: ['Customised Moodle for university needs.'],
+      points: ["Customised the university's Moodle CMS."],
+    },
+    {
+      id: 'capital-import-export',
+      role: 'Website Manager, then Project Manager',
+      organisation: 'Capital Import Export',
+      location: 'United States (remote)',
+      dates: 'Jan 2022 – present',
+      points: [
+        "Built and maintained the company's website with monthly performance reports; since 2023, coordinates its export, e-commerce (Fulfillment by Amazon) and charity projects.",
+      ],
+    },
+    {
+      id: 'omar-esl-instructor',
+      role: 'English Language Instructor',
+      organisation: 'Omar Educational Centre',
+      location: 'Jalalabad, Afghanistan',
+      dates: 'Aug 2019 – May 2020',
+      points: ['Taught English as a second language.'],
     },
   ] as ExperienceItem[],
 
   teachingAndService: [
-    'Lab Engineer & OOP instructor, PAF-IAST, 2025–present (Supervised 150+ hands-on student projects with deployed web platforms)',
+    'Lab Engineer, PAF-IAST, 2025–present: labs in AI, Data Structures and Algorithms, OOP and ICT for 800+ students; 250+ projects supervised',
+    'Professional BI Trainer, KPITB, 2026: 144 hours, 50+ graduates',
     'Teaching Assistant, PAF-IAST, 2025',
-    'BI trainer, KPITB, 2026 (144 hours, 50+ participants)',
-    'AI Conference & Expo representative, PAF-IAST, 2024–present',
-    'Student mentor, PAF-IAST Software Cell, 2023–present',
+    'Student Mentor, PAF-IAST Software Cell, 2023–present',
+    'University representative, AI Conference & Expo, PAF-IAST, 2024–present',
+    'English Language Instructor, Omar Educational Centre, Jalalabad, 2019–2020',
   ],
 
   education: [
@@ -467,7 +464,7 @@ export const profile = {
         'PAF-IAST (Pak-Austria Fachhochschule: Institute of Applied Sciences and Technology)',
       location: 'Haripur, Pakistan',
       dates: 'Expected Feb 2027',
-      gpa: 'CGPA 4.00/4.00 after two semesters',
+      gpa: 'CGPA 4.00/4.00 (two semesters completed)',
       thesis:
         'Weakly-Supervised Localization and Subtype Categorization of Intracranial Hemorrhage: A Two-Stage Cascade Architecture',
       supervisor: 'Dr. Muhammad Mohsin Khan Jadoon',
@@ -479,18 +476,19 @@ export const profile = {
       degree: 'B.S. Computer Science',
       institution: 'PAF-IAST',
       location: 'Haripur, Pakistan',
-      dates: '2021–2025',
+      dates: 'Aug 2021 – May 2025',
       gpa: 'CGPA 3.16/4.00',
       credits: '132 credits',
-      thesis: 'AI-Based Prediction of Insurance Claim Denials & Management',
-      notes: 'Studied on the HEC Allama Iqbal Scholarship.',
+      thesis:
+        'AI-Based Prediction of Insurance Claim Denials & Management, with Cube Healthcare (USA)',
+      notes: 'Funded by the HEC Allama Iqbal Scholarship.',
     },
     {
       id: 'high-school',
       degree: 'High School Diploma',
       institution: 'Taayef Private High School',
       location: 'Jalalabad, Afghanistan',
-      dates: '2019',
+      dates: 'Sep 2016 – Apr 2019',
       gpa: '92.98%',
     },
   ] as EducationItem[],
@@ -506,22 +504,23 @@ export const profile = {
       year: '2023',
       title: 'Winner, Robo Tech 01 competition',
       organisation: 'PAF-IAST',
-      description: 'First-place award at the university robotics competition.',
+      description: 'First place in the university robotics competition.',
     },
     {
       year: '2019',
       title: 'Kankor national examination',
       organisation: 'Ministry of Higher Education, Afghanistan',
-      description: 'Merit-based placement into BS Computer Science.',
+      description: 'Merit-based admission to BS Computer Science.',
     },
   ] as AwardItem[],
 
   talksAndConferences: [
     {
-      id: 'rsna-2026',
-      title: 'Abstract submitted: "Two-Stage AI System for ICH Detection"',
-      venue: 'RSNA 2026 Annual Meeting',
+      id: 'giki-basecamp-2026',
+      title: 'Blockchain Basecamp hackathon (participant)',
+      venue: 'GIKI',
       date: '2026',
+      url: '/certificates/giki-blockchain-basecamp-2026.pdf',
     },
     {
       id: 'salford-dec-2025',
@@ -531,19 +530,25 @@ export const profile = {
     },
     {
       id: 'salford-nov-2025',
-      title: 'Embedding Sustainability in Research & Practices',
+      title: 'Embedding Sustainability in Research & Practice',
       venue: 'University of Salford (UK)',
       date: 'Nov 2025',
     },
     {
       id: 'pafiast-ai-expo-2024',
-      title: 'Artificial Intelligence Conference and Expo 2024',
+      title: 'AI Conference & Expo 2024',
       venue: 'PAF-IAST',
       date: 'May 2024',
     },
   ] as TalkItem[],
 
   certifications: [
+    {
+      title: 'AI Engineer for Developers Associate',
+      issuer: 'DataCamp',
+      year: '2026',
+      url: '/certificates/datacamp-ai-engineer-associate-2026.pdf',
+    },
     {
       title: 'Google Advanced Data Analytics Specialization',
       issuer: 'Google/Coursera',
@@ -581,70 +586,72 @@ export const profile = {
 
   skills: [
     {
-      categoryKey: 'mlAi',
-      categoryLabel: 'ML / AI',
+      categoryKey: 'deepLearning',
+      categoryLabel: 'Deep learning',
       items: [
-        'Machine learning',
-        'Deep learning',
-        'NLP fundamentals',
-        'LLM applications',
-        'Generative AI',
-        'Time-series forecasting',
-        'Federated learning',
-        'Uncertainty quantification (MC Dropout)',
-        'Explainability (Grad-CAM/Grad-CAM++, SHAP)',
-        'Weak supervision',
-      ],
-    },
-    {
-      categoryKey: 'medicalImaging',
-      categoryLabel: 'Medical imaging',
-      items: [
-        'DICOM processing',
-        'HU windowing',
-        'RSNA datasets',
-        'Weakly-supervised localisation',
-      ],
-    },
-    {
-      categoryKey: 'languagesFrameworks',
-      categoryLabel: 'Languages & frameworks',
-      items: [
-        'Python',
         'PyTorch',
         'TensorFlow',
         'Keras',
         'scikit-learn',
-        'Flask',
-        'SQL',
-        'MATLAB',
-        'C#',
-        'C++',
-        'ASP.NET',
+        'CNNs',
+        'RNNs (GRU/LSTM)',
+        'Weakly supervised learning',
+        'Multi-label learning',
+        'Federated learning',
       ],
+    },
+    {
+      categoryKey: 'reliableMl',
+      categoryLabel: 'Reliable ML',
+      items: [
+        'Conformal prediction',
+        'Calibration',
+        'Selective prediction',
+        'MC Dropout',
+        'External validation',
+        'Grouped resampling',
+        'Data-integrity audits',
+      ],
+    },
+    {
+      categoryKey: 'visionImaging',
+      categoryLabel: 'Vision and imaging',
+      items: [
+        'Image classification',
+        'Grad-CAM++',
+        'SHAP',
+        'DICOM and CT preprocessing',
+        'HU windowing',
+        'RSNA 2019, CQ500, CT-ICH, BHX',
+      ],
+    },
+    {
+      categoryKey: 'llms',
+      categoryLabel: 'LLMs',
+      items: [
+        'LLM chatbots',
+        'Generative AI applications',
+        'Hugging Face',
+      ],
+    },
+    {
+      categoryKey: 'programming',
+      categoryLabel: 'Programming',
+      items: ['Python', 'C++', 'C#', 'SQL', 'MATLAB', 'Flask', 'ASP.NET'],
     },
     {
       categoryKey: 'dataTools',
-      categoryLabel: 'Data & tools',
-      items: [
-        'Data analysis and visualisation',
-        'Power BI',
-        'SQL Server',
-        'Moodle',
-        'Git',
-      ],
-    },
-    {
-      categoryKey: 'spokenLanguages',
-      categoryLabel: 'Spoken languages',
-      items: [
-        'Pashto (native)',
-        'Dari/Persian (native)',
-        'English (C1)',
-        'Urdu (C1)',
-      ],
+      categoryLabel: 'Data and tools',
+      items: ['Power BI', 'SQL Server', 'Kaggle GPU workflows', 'Git/GitHub', 'Moodle'],
     },
   ] as SkillGroup[],
+
+  languages: [
+    { code: 'ps', level: 'native' },
+    { code: 'fa', level: 'native' },
+    { code: 'en', level: 'C1' },
+    { code: 'ur', level: 'C1' },
+  ] as const,
 
   githubProjects: [
     {
@@ -673,7 +680,8 @@ export const profile = {
       slug: 'predicting-flight-delays',
       repoName: 'Predicting-Flight-Delays',
       title: 'Predicting Flight Delays',
-      description: `Random Forest classifier for delays over 15 minutes; 84% accuracy on an 80/20 split; notes on class imbalance and next steps (${G_BOOSTING}).`,
+      description:
+        'Random Forest classifier for delays over 15 minutes; 84% accuracy on an 80/20 split; notes on class imbalance and next steps (gradient boosting, XGBoost).',
       language: 'Jupyter Notebook',
       url: 'https://github.com/obaidullah-miakhil/Predicting-Flight-Delays',
       starsFallback: 0,
@@ -699,7 +707,6 @@ export const profile = {
       displayDomain: 'capitalimpoexpo.com',
       role: 'Layout and UI/UX design, product showcase and service pages, ongoing maintenance (Hostinger website builder).',
       desktopImage: '/projects/capital-import-export-desktop.webp',
-      mobileImage: '/projects/capital-import-export-mobile.webp',
     },
     {
       slug: 'swift-bulk-traders',
@@ -707,24 +714,33 @@ export const profile = {
       url: 'https://swiftbulktraders.com',
       displayDomain: 'swiftbulktraders.com',
       role: 'Layout, product listings, contact forms, ongoing content updates (Hostinger website builder).',
-      desktopImage: '/projects/swift-bulk-traders-desktop.webp',
-      mobileImage: '/projects/swift-bulk-traders-mobile.webp',
     },
   ] as WebsiteProjectItem[],
 
   supervisedProjectsTotal: SUPERVISED_PROJECTS_TOTAL_COUNT,
-  supervisedProjectsSummary: SUPERVISED_PROJECTS_SUMMARY,
+  studentsTaught: STUDENTS_TAUGHT_COUNT,
   supervisedStudentProjects,
 };
 
 export function getFeaturedPublication(): PublicationItem {
-  const pub = profile.publications.find((p) => p.isPublished);
+  const pub = profile.publications.find((p) => p.status === 'published');
   if (!pub) {
     throw new Error('Featured published paper not found in profile.ts');
   }
   return pub;
 }
 
-export function getRecentExperience(limit = 5): ExperienceItem[] {
-  return profile.experience.slice(0, limit);
+export function countPublications(status: PublicationStatus): number {
+  return profile.publications.filter((p) => p.status === status).length;
+}
+
+export function getEducation(id: EducationItem['id']): EducationItem {
+  const item = profile.education.find((e) => e.id === id);
+  if (!item) throw new Error(`Education entry "${id}" not found in profile.ts`);
+  return item;
+}
+
+/** Grade figure without its label or scale, e.g. "4.00" or "92.98%". */
+export function getGrade(id: EducationItem['id']): string {
+  return getEducation(id).gpa?.match(/[\d.]+%?/)?.[0] ?? '';
 }

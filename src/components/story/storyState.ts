@@ -1,8 +1,8 @@
-import type { AvatarPose } from '@/three/avatarRig';
+import type { Gesture } from '@/three/avatar/gestures';
 
 export interface StoryChapterMeta {
   id: string;
-  pose: AvatarPose;
+  gesture: Gesture;
   /** Short label for the chapter rail, e.g. "Hello". */
   label: string;
 }
@@ -17,10 +17,10 @@ type Listener = (active: number) => void;
 export const storyState = {
   /** Continuous position along the track, 0 … chapters - 1. */
   position: 0,
-  /** Signed travel speed in chapters per second (positive = forward). */
-  speed: 0,
   /** Index of the chapter the visitor is stopped at, or -1 while travelling. */
   active: 0,
+  /** The visitor has paused at a stop for a while. */
+  idle: false,
   /** +1 for left-to-right layouts, -1 for right-to-left. */
   direction: 1,
 };

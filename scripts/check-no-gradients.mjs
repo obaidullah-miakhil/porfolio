@@ -1,53 +1,34 @@
+// Design rule from the original spec: flat colour only. Fails the build when a
+// CSS, SVG or canvas gradient appears in the source or the compiled CSS.
+// (Plain text such as "gradient boosting" is fine.)
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ROOT = process.cwd();
-const TARGET_DIRS = ['src', 'app', '.next/static/css'];
-const FORBIDDEN_WORD = 'gradient';
+const FORBIDDEN =
+  /(linear|radial|conic)-gradient\(|bg-(linear|radial|conic|gradient)-|<(linear|radial)Gradient|create(Linear|Radial|Conic)Gradient/;
 
-function walkDir(dirPath, results = []) {
-  if (!fs.existsSync(dirPath)) return results;
-  const entries = fs.readdirSync(dirPath, { withFileTypes: true });
-  for (const entry of entries) {
-    const fullPath = path.join(dirPath, entry.name);
-    if (entry.isDirectory()) {
-      walkDir(fullPath, results);
-    } else if (
-      entry.isFile() &&
-      /\.(ts|tsx|js|jsx|mjs|css|svg)$/i.test(entry.name)
-    ) {
-      results.push(fullPath);
-    }
+function* walk(target) {
+  if (!fs.existsSync(target)) return;
+  for (const entry of fs.readdirSync(target, { withFileTypes: true })) {
+    const full = path.join(target, entry.name);
+    if (entry.isDirectory()) yield* walk(full);
+    else if (/\.(tsx?|jsx?|mjs|css|svg)$/i.test(entry.name)) yield full;
   }
-  return results;
 }
 
-let violations = [];
-
-for (const relDir of TARGET_DIRS) {
-  const absDir = path.join(ROOT, relDir);
-  const files = walkDir(absDir);
-  for (const file of files) {
-    const content = fs.readFileSync(file, 'utf8');
-    const lines = content.split('\n');
-    lines.forEach((line, idx) => {
-      if (line.toLowerCase().includes(FORBIDDEN_WORD)) {
-        violations.push({
-          file: path.relative(ROOT, file),
-          line: idx + 1,
-          snippet: line.trim().slice(0, 120),
-        });
-      }
+const compiledCss = [...walk('.next/static')].filter((f) => f.endsWith('.css'));
+const violations = [];
+for (const file of [...walk('src'), ...walk('app'), ...compiledCss]) {
+  fs.readFileSync(file, 'utf8')
+    .split('\n')
+    .forEach((line, i) => {
+      const hit = line.match(FORBIDDEN);
+      if (hit) violations.push(`${file}:${i + 1} -> ${hit[0]}`);
     });
-  }
 }
 
 if (violations.length > 0) {
-  console.error('ERROR: Hard ban violated — found forbidden word in source or CSS output:');
-  for (const v of violations) {
-    console.error(`  ${v.file}:${v.line} -> ${v.snippet}`);
-  }
+  console.error('Gradients found:\n  ' + violations.join('\n  '));
   process.exit(1);
-} else {
-  console.log('✓ No-gradient check passed across src/, app/, and CSS output.');
 }
+console.log('✓ No gradients in source or compiled CSS.');

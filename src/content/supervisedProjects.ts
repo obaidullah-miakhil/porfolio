@@ -20,9 +20,9 @@ export interface SupervisedStudentProject {
   members: SupervisedStudentMember[];
 }
 
-export const SUPERVISED_PROJECTS_TOTAL_COUNT = '150+';
-export const SUPERVISED_PROJECTS_SUMMARY =
-  'In my teaching experience, I push my students to build and deploy at least one professional, production-ready website or system each semester. Through this hands-on pedagogy, I have supervised 150+ student projects solving diverse real-world problems. Below is a curated cohort of student projects from the Object-Oriented Programming & Software Design lab at PAF-IAST, featuring deployed online applications at the top followed by complete team repositories and professional LinkedIn demonstrations.';
+/** Totals across four semesters of labs, from the LinkedIn profile. */
+export const SUPERVISED_PROJECTS_TOTAL_COUNT = '250+';
+export const STUDENTS_TAUGHT_COUNT = '800+';
 
 // Featured cohort from PAF-IAST OOP & Software Lab, ordered with published/live websites at top
 export const supervisedStudentProjects: SupervisedStudentProject[] = [

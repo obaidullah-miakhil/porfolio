@@ -1,24 +1,21 @@
 import React from 'react';
-import Link from 'next/link';
 import '@/styles/globals.css';
 
+/** Only reached by paths outside the localised routes, such as a missing file. */
 export default function GlobalNotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] text-[var(--text)] p-6">
-      <div className="max-w-md w-full p-8 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] flex flex-col items-start gap-4">
-        <h1 className="text-step-32 font-bold text-[var(--text)] tabular-nums">
-          404 — Page not found
-        </h1>
-        <p className="text-step-17 text-[var(--muted)] m-0">
-          The page you requested does not exist.
-        </p>
-        <Link
-          href="/"
-          className="inline-flex items-center h-11 px-5 rounded-[6px] bg-[var(--accent)] text-[var(--accent-contrast)] text-step-15 font-medium"
-        >
-          Back to home
-        </Link>
-      </div>
-    </div>
+    <html lang="en">
+      <body>
+        <main className="page">
+          <p className="chapter-eyebrow">404</p>
+          <h1 className="page-title">Nothing here.</h1>
+          {/* Leaves this bare document, so a full page load is right */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/" className="btn-primary self-start">
+            Back to home
+          </a>
+        </main>
+      </body>
+    </html>
   );
 }

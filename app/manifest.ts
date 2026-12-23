@@ -6,22 +6,14 @@ export default function manifest(): MetadataRoute.Manifest {
     name: `${profile.name} — ${profile.roleLine}`,
     short_name: profile.name,
     description:
-      'Obaidullah Miakhil is an AI engineer and machine learning researcher working on medical AI, deep learning and NLP. Open to PhD and AI/ML roles.',
+      'AI engineer and machine learning researcher working on reliable deep learning for medical imaging.',
     start_url: '/',
     display: 'standalone',
     background_color: '#F4F1EA',
-    theme_color: '#FF4F00',
+    theme_color: '#F04400',
     icons: [
-      {
-        src: '/icon',
-        sizes: '32x32',
-        type: 'image/png',
-      },
-      {
-        src: '/apple-icon',
-        sizes: '180x180',
-        type: 'image/png',
-      },
+      { src: '/icons/192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icons/512.png', sizes: '512x512', type: 'image/png' },
     ],
   };
 }

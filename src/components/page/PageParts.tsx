@@ -1,28 +1,31 @@
 import React from 'react';
+import { Scene } from '@/components/story/Scenery';
+import { stillFor } from '@/components/story/stills';
 import { Words } from '@/components/story/Words';
+import type { Gesture } from '@/three/avatar/gestures';
 
 /**
- * Shared building blocks for the inner pages, matching the home story:
- * a mono eyebrow with the orange dot, a large headline whose words rise in
- * on load (wrap a phrase in *asterisks* for the accent colour), and glass
- * panels for content.
+ * Shared building blocks for the inner pages, matching the home story: a
+ * large headline whose words rise in on load (wrap a phrase in *asterisks*
+ * for the accent colour), the character standing on a line at the side, and
+ * numbered sections with their title in the margin.
  */
 export function PageHero({
   eyebrow,
   title,
   lead,
   actions,
-  aside,
+  figure,
 }: {
   eyebrow: string;
   title: string;
   lead?: string;
   actions?: React.ReactNode;
-  aside?: React.ReactNode;
+  figure: { gesture: Gesture; scene: string };
 }) {
   return (
     <header className="page-hero">
-      <div>
+      <div className="page-hero-text">
         <p className="chapter-eyebrow" dir="auto">
           {eyebrow}
         </p>
@@ -36,7 +39,12 @@ export function PageHero({
         ) : null}
         {actions ? <div className="chapter-links page-actions">{actions}</div> : null}
       </div>
-      {aside ? <div className="page-hero-aside">{aside}</div> : null}
+      <div className="figure" aria-hidden="true">
+        <Scene id={figure.scene} />
+        {/* Pre-sized 14 KB still; the image optimiser would add nothing */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={stillFor(figure.gesture)} alt="" width={756} height={900} fetchPriority="high" />
+      </div>
     </header>
   );
 }
@@ -55,29 +63,27 @@ export function PageSection({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={`${id}-heading`} className="page-section">
+    <section id={id} aria-labelledby={`${id}-heading`} className="page-section">
       <div className="section-head">
         <span className="section-index">{String(index).padStart(2, '0')}</span>
         <h2 id={`${id}-heading`} className="section-title" dir="auto">
           {title}
         </h2>
+        {intro ? <div className="section-intro">{intro}</div> : null}
       </div>
-      {intro ? <div className="section-intro">{intro}</div> : null}
-      {children}
+      <div className="section-body">{children}</div>
     </section>
   );
 }
 
-/** A grid of headline numbers in a glass panel. */
-export function StatPanel({ stats }: { stats: { value: string; label: string }[] }) {
+/** A strip of headline numbers. */
+export function StatStrip({ stats }: { stats: { value: string; label: string }[] }) {
   return (
-    <dl className="panel stat-panel">
+    <dl className="panel stat-strip">
       {stats.map((stat) => (
         <div key={stat.label}>
-          <dt className="chapter-stat-caption" dir="auto">
-            {stat.label}
-          </dt>
-          <dd className="stat-panel-value">{stat.value}</dd>
+          <dt dir="auto">{stat.label}</dt>
+          <dd>{stat.value}</dd>
         </div>
       ))}
     </dl>
