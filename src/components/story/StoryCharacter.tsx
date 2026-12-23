@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { preload } from 'react-dom';
-import { shouldSkipStoryAvatar } from '@/lib/device';
+import { shouldSkip3D } from '@/lib/device';
 import { stillFor } from './stills';
 import { onActiveChapter, type StoryChapterMeta } from './storyState';
 
@@ -31,7 +31,7 @@ export function StoryCharacter({
 
   useEffect(() => {
     if (!enabled) return;
-    if (shouldSkipStoryAvatar()) {
+    if (shouldSkip3D()) {
       setMode('stills');
       return;
     }

@@ -228,6 +228,20 @@
     "title": "Wrong turn. *Nothing here.*",
     "body": "This page doesn't exist, or it moved. The walk starts back at home."
   },
+  "headScan": {
+    "heading": "Where is the bleed?",
+    "intro": "A radiology report labels the whole scan, not each slice. My thesis model learns from that label alone, and still has to work out which slices matter. Try it yourself first.",
+    "slice": "Slice {n} of {total}",
+    "label": "The label for this whole scan:",
+    "bleed": "Bleed",
+    "look": "Let the model look",
+    "again": "Start over",
+    "task": "Move the slider until you find it.",
+    "spotted": "There it is. Now see where the model would look.",
+    "found": "The orange slices are the ones it would lean on most. Nobody told it where to look.",
+    "drag": "Drag to turn",
+    "note": "A head drawn by code, not a patient, and made-up weights to show the idea. These are not my model’s results."
+  },
   "simulation": {
     "heading": "When should a model stay quiet?",
     "intro": "My research in miniature. Set how sure the model must be before it answers; everything below that goes to a radiologist.",

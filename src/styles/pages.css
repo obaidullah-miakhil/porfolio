@@ -619,6 +619,141 @@
   background: none;
 }
 
+/* ---- The head scan ---- */
+.scan {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1.1rem 2rem;
+}
+
+.scan > .scan-controls,
+.scan > .meta-line {
+  grid-column: 1 / -1;
+}
+
+.scan-head {
+  position: relative;
+  height: 440px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.scan-head:active {
+  cursor: grabbing;
+}
+
+.scan-head canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scan-head .meta-line {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.scan-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.scan-label strong {
+  color: var(--accent-ink);
+}
+
+.scan-film {
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 16px;
+  background: #1B1A19;
+}
+
+.film-skin {
+  fill: #5C5853;
+}
+
+.film-skull {
+  fill: #F4F1EA;
+}
+
+.film-gap {
+  fill: #2E2C2A;
+}
+
+.film-brain {
+  fill: #85807A;
+}
+
+.film-fluid {
+  fill: #35322F;
+}
+
+.film-midline {
+  fill: none;
+  stroke: #5F5B56;
+  stroke-width: 0.012;
+}
+
+/* Fresh blood is only a little brighter than brain; that is what makes it hard */
+.film-blood {
+  fill: #B3ADA4;
+  transition: fill 300ms var(--ease-out);
+}
+
+.film-blood[data-found] {
+  fill: var(--accent);
+}
+
+.scan-task {
+  min-height: 4.2em;
+  line-height: 1.4;
+}
+
+.scan-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 2rem;
+}
+
+/* One bar over each stop of the slider, inset by half a thumb */
+.scan-weights {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 46px;
+  margin: 0.4rem 9px -0.9rem;
+}
+
+.scan-weights i {
+  width: 8px;
+  height: calc(3px + var(--w) * 43px);
+  border-radius: 2px;
+  background: rgba(20, 20, 19, 0.16);
+  transition: height 260ms var(--ease-out);
+}
+
+.scan-weights i[data-read] {
+  background: var(--accent);
+}
+
+.scan[data-flat] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.scan[data-flat] .scan-head {
+  display: none;
+}
+
 /* ---- Student projects ---- */
 .student-list > li {
   animation: rowIn 320ms var(--ease-out);
@@ -868,6 +1003,31 @@
 
   .sim-field {
     height: 360px;
+  }
+
+  .scan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scan-head {
+    height: 340px;
+  }
+
+  .scan-film {
+    max-width: 240px;
+  }
+
+  .scan-task {
+    min-height: 2.8em;
+  }
+
+  .scan-weights i {
+    width: 5px;
+  }
+
+  .scan-controls > button {
+    flex: 1;
+    justify-content: center;
   }
 
   .sim-controls .btn-quiet {

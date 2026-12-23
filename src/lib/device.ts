@@ -20,7 +20,7 @@ type DeviceNavigator = Navigator & {
  * device asks to save data, is very low on memory, or has no WebGL. Posed
  * stills stand in for it. `?poster=1` forces them for testing.
  */
-export function shouldSkipStoryAvatar(): boolean {
+export function shouldSkip3D(): boolean {
   const nav = navigator as DeviceNavigator;
   if (new URLSearchParams(window.location.search).get('poster') === '1') return true;
   if (nav.connection?.saveData === true) return true;

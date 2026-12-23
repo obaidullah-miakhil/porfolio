@@ -87,6 +87,8 @@
     position: relative;
     z-index: 1;
     flex: 1;
+    /* Drawings may reach past the edge without widening the page */
+    overflow-x: clip;
   }
 
   /* Only focused by the skip link */

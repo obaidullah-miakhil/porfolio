@@ -12,6 +12,7 @@ import {
 import { buildPageMetadata, buildResearchJsonLd } from '@/lib/seo';
 import { PageHero, PageSection, StatStrip } from '@/components/page/PageParts';
 import { ConfidenceSimulation } from '@/components/page/ConfidenceSimulation';
+import { HeadScan } from '@/components/page/HeadScan';
 import { CopyButton } from '@/components/page/CopyButton';
 
 export async function generateMetadata({
@@ -53,6 +54,7 @@ export default async function ResearchPage({
   const t = await getTranslations({ locale, namespace: 'researchPage' });
   const tStatus = await getTranslations({ locale, namespace: 'status' });
   const tSim = await getTranslations({ locale, namespace: 'simulation' });
+  const tScan = await getTranslations({ locale, namespace: 'headScan' });
   const paper = getFeaturedPublication();
   const unpublished: PublicationStatus[] = ['review', 'preparation'];
 
@@ -165,7 +167,24 @@ export default async function ResearchPage({
         ))}
       </PageSection>
 
-      <PageSection id="simulation" index={2} title={tSim('heading')} intro={<p dir="auto">{tSim('intro')}</p>}>
+      <PageSection id="head-scan" index={2} title={tScan('heading')} intro={<p dir="auto">{tScan('intro')}</p>}>
+        <HeadScan
+          labels={{
+            slice: tScan.raw('slice'),
+            label: tScan('label'),
+            bleed: tScan('bleed'),
+            look: tScan('look'),
+            again: tScan('again'),
+            task: tScan('task'),
+            spotted: tScan('spotted'),
+            found: tScan('found'),
+            drag: tScan('drag'),
+            note: tScan('note'),
+          }}
+        />
+      </PageSection>
+
+      <PageSection id="simulation" index={3} title={tSim('heading')} intro={<p dir="auto">{tSim('intro')}</p>}>
         <ConfidenceSimulation
           labels={{
             slider: tSim('slider'),
@@ -183,7 +202,7 @@ export default async function ResearchPage({
         />
       </PageSection>
 
-      <PageSection id="research-projects" index={3} title={t('projectsHeading')}>
+      <PageSection id="research-projects" index={4} title={t('projectsHeading')}>
         <div className="card-grid">
           {profile.researchProjects.map((project) => (
             <article key={project.id} className="panel project-card">
@@ -213,7 +232,7 @@ export default async function ResearchPage({
         </div>
       </PageSection>
 
-      <PageSection id="interests" index={4} title={t('interestsHeading')}>
+      <PageSection id="interests" index={5} title={t('interestsHeading')}>
         <ul className="interest-list">
           {profile.researchInterests.map((interest) => (
             <li key={interest}>
@@ -223,7 +242,7 @@ export default async function ResearchPage({
         </ul>
       </PageSection>
 
-      <PageSection id="teaching" index={5} title={t('teachingHeading')}>
+      <PageSection id="teaching" index={6} title={t('teachingHeading')}>
         <div className="card-grid">
           <ul className="panel row-list">
             {profile.teachingAndService.map((item) => (
