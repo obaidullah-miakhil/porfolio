@@ -109,7 +109,7 @@ for (const [locale, name] of Object.entries(NAMES)) {
              inset-inline-end: 96px; bottom: 122px; }
       .ground { position: absolute; inset-inline: 0; bottom: 0; height: 78px; background: #EDE7DB; border-top: 2px solid #141413; }
       img { position: absolute; height: 640px; inset-inline-end: 27px; bottom: -24px; ${rtl ? 'transform: scaleX(-1);' : ''} }
-      .text { position: absolute; inset-inline-start: 72px; top: 0; bottom: 78px; width: 640px; display: flex;
+      .text { position: absolute; inset-inline-start: 72px; top: 0; bottom: 78px; width: 590px; display: flex;
               flex-direction: column; justify-content: center; gap: 22px; }
       h1 { font-size: ${rtl ? 92 : 104}px; line-height: ${rtl ? 1.3 : 0.95}; font-weight: 750; letter-spacing: ${rtl ? 0 : '-0.045em'}; }
       p { font-size: 34px; line-height: ${rtl ? 1.6 : 1.3}; font-weight: 600; }
@@ -117,7 +117,7 @@ for (const [locale, name] of Object.entries(NAMES)) {
       footer { position: absolute; bottom: 21px; inset-inline-start: 72px; font-size: 25px; font-weight: 600; font-family: Latin; }
     </style>
     <div class="sun"></div><div class="ground"></div><img src="${figure}">
-    <div class="text"><h1>${name}</h1><p>${identity.roleLine.replace('&', '&amp;')}</p><small>${identity.subLine}</small></div>
+    <div class="text"><h1>${name}</h1><p>${identity.roleLine.replace('&', '&amp;')}</p><small>${identity.subLine.replace(' — ', '<br>')}</small></div>
     <footer>obaidullah.online</footer></html>`,
     1200,
     630,

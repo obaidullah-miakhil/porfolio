@@ -157,7 +157,7 @@ interface ArmSpec {
   upper: [number, number, number];
   /** Direction of the forearm, or a point for the wrist to go towards. */
   fore?: [number, number, number];
-  wristAt?: THREE.Vector3;
+  wristAt?: THREE.Vector3 | (() => THREE.Vector3);
   /** Direction the palm faces. */
   palm?: [number, number, number];
   /** Direction of the hand; follows the forearm when left out. */
@@ -188,12 +188,14 @@ export class PoseLibrary {
       fingers: [0.28, 0.34, 0.4, 0.46],
       thumb: 0.85,
     };
+    // Left hand cupped under the other elbow, wherever that ends up
     const chinSupport: ArmSpec = {
       upper: [0.1, -1, 0.3],
-      wristAt: v(-0.13, 1.09, 0.2),
-      palm: [0, 0.6, -0.5],
-      fingers: [0.35, 0.4, 0.45, 0.5],
-      thumb: 0.6,
+      wristAt: () => k.pos('RightForeArm').add(v(0.085, -0.045, 0.055)),
+      palm: [0.1, 1, -0.35],
+      hand: [-0.97, 0.05, -0.2],
+      fingers: [0.42, 0.46, 0.5, 0.54],
+      thumb: 0.35,
     };
     const open: [number, number, number, number] = [0.08, 0.14, 0.2, 0.26];
 
@@ -345,8 +347,8 @@ export class PoseLibrary {
 
   private add(name: PoseName, left: ArmSpec, right: ArmSpec) {
     this.k.restore(this.k.bind);
-    this.arm('Left', left);
     this.arm('Right', right);
+    this.arm('Left', left);
     this.poses.set(name, this.k.capture((n) => this.armBones.includes(n)));
   }
 
@@ -361,7 +363,7 @@ export class PoseLibrary {
     k.rotate(`${side}Shoulder`, AXIS_Y, -s * clamp(upper.z, -0.4, 0.8) * 0.28);
 
     k.aim(`${side}Arm`, `${side}ForeArm`, upper);
-    if (spec.wristAt) this.reach(side, spec.wristAt, s);
+    if (spec.wristAt) this.reach(side, typeof spec.wristAt === 'function' ? spec.wristAt() : spec.wristAt, s);
     else k.aim(`${side}ForeArm`, `${side}Hand`, dir(spec.fore ?? spec.upper));
     if (spec.palm) this.turnPalm(side, dir(spec.palm));
     if (spec.hand) {

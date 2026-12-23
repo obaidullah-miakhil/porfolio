@@ -1,123 +1,74 @@
-# Obaidullah Miakhil — Personal Academic & Engineering Portfolio
+# Obaidullah Miakhil: portfolio
 
-Production-ready personal portfolio website for **Obaidullah Miakhil** (`https://obaidullah.online`), an AI engineer and machine learning researcher applying for **PhD positions in Computer Science (September 2027 intake onwards)** with a focus on **Medical Diagnosis, Deep Learning & NLP/LLMs**, as well as **AI/ML engineering roles**.
+The website at [obaidullah.online](https://obaidullah.online), for PhD applications (September 2027) and AI/ML engineering roles. The home page is a story you scroll through, led by a 3D character. Research, Projects and CV are regular pages. Everything is available in English, Pashto, Dari and Urdu.
 
----
+## Run it
 
-## 1. Tech Stack & Architectural Decisions
-
-| Layer | Choice | Rationale |
-|---|---|---|
-| **Framework** | **Next.js 16.x (App Router), React 19, TypeScript** | Static Site Generation (SSG via `generateStaticParams`), built-in Metadata API, image optimization, native Vercel deployment. |
-| **Styling** | **Tailwind CSS v4** | Strict 7-token CSS variable system (`--bg`, `--surface`, `--text`, `--muted`, `--border`, `--accent`, `--accent-contrast`), flat solid colors, zero gradients. |
-| **3D Engine** | **Three.js via `@react-three/fiber`** | One scene: the home-page story character, a rigged GLB (`public/models/avatar.glb`, meshopt-compressed) animated in code by `src/three/avatarRig.ts` (chapter gestures, walk cycle, breathing, gaze, blinks). Skipped for save-data, very low memory or no WebGL, where his photo stands in. |
-| **Internationalization** | **next-intl** | 4 locales: `en` (default at `/`), `ps` (Pashto at `/ps`), `fa` (Dari/Persian at `/fa`), `ur` (Urdu at `/ur`). Full RTL support via CSS logical properties, per-locale metadata, hreflang alternates. |
-| **Typography** | **Bricolage Grotesque, IBM Plex Mono, Vazirmatn** (SIL OFL) | Self-hosted. Vazirmatn covers Pashto, Dari and Urdu glyphs and the OG images. |
-| **Analytics** | **@vercel/analytics & @vercel/speed-insights** | Lightweight Vercel-native telemetry. |
-
----
-
-## 2. Hard Design Constraints Verified
-
-- **Zero Gradients**: Strictly enforced via `scripts/check-no-gradients.mjs`, verifying that the substring `gradient` does not exist anywhere in `src/`, `app/`, or built CSS outputs.
-- **One signal colour on paper** (`src/styles/globals.css`): `--bg #F4F1EA`, `--surface #FBFAF6`, `--text #141413`, `--muted #5E5B55`, `--border #DEDAD0`, `--accent #FF4F00` (fills, large type, the timeline) and `--accent-ink #B93A00` (small accent text, AA contrast). Single light theme with glassmorphism: frosted cards, header and rail (`--glass-*` tokens) over blurred ambient shapes (`.ambient` in the layout). Type: Bricolage Grotesque + IBM Plex Mono (self-hosted via `@fontsource`), Vazirmatn for RTL locales.
-- **Inner pages** (Research, Projects, CV) share `src/components/page/PageParts.tsx`: `PageHero` (eyebrow, animated headline, lead, stats), `PageSection` and `StatPanel`, styled by the `.page`/`.panel` rules in `globals.css`.
-- **Home page is a scroll story**: see `docs/STORY.md`. Vertical scroll drives a horizontal walk (`src/components/story/StoryStage.tsx`); the 3D character (`src/three/StoryAvatar.tsx` + `avatarRig.ts`) walks between chapters and plays one gesture per chapter. Story copy lives under `story` in `messages/en.json`; other locales fall back to English until translated.
-- **Motion & Accessibility**: All CSS transitions respect `prefers-reduced-motion: reduce`. Directional arrows mirror in RTL (`.rtl-flip` / `.rtl-mirror`), while brand icons and 3D scenes maintain orientation.
-
----
-
-## 3. Local Development & Scripts
-
-Requires **Node.js 22.x** (`.nvmrc` included).
+Needs Node.js 22 (see `.nvmrc`).
 
 ```bash
-# 1. Install dependencies cleanly
 npm ci
-
-# 2. Start local development server (port 3000)
-npm run dev
-
-# 3. Type-check with TypeScript strict mode
-npm run typecheck
-npm run lint
-
-# 4. Run unit & SEO metadata tests
-npm test
-
-# 5. Synchronize routes, build static production bundle, and verify zero gradients
-npm run build
-
-# 6. Run production server
-npm run start
-
-# 7. Verify zero gradients across source and built CSS
-npm run check:gradients
-
-# 8. Audit all internal routes for HTTP 200 status
-npm run check:links
-
-# 9. Re-capture website screenshots using Playwright + sharp
-npm run screenshots
-
-# 10. Webpack bundle analysis
-npm run analyze
+npm run dev          # http://localhost:3000
 ```
 
----
+| Command | What it does |
+|---|---|
+| `npm run build` | Production build, then checks that no gradients slipped into the design |
+| `npm start` | Serves the build |
+| `npm run typecheck` | TypeScript |
+| `npm test` | Checks the content, that linked files exist, and that every language has every text |
+| `npm run smoke` | Checks every page and linked file on a running site (`TEST_URL` changes the address) |
+| `npm run analyze` | Bundle size report |
 
-## 4. Content Management & Where to Edit
+## Change the content
 
-All portfolio content lives in a **single source of truth**:
-- **Profile, Publications, Experience, Education, Repositories & Websites**:
-  `src/content/profile.ts`
-- **Hero 3D Character**: `public/models/avatar.glb` — a Mixamo / Ready Player Me style skeleton with ARKit face blendshapes. To replace it, compress the new export first:
-  `npx @gltf-transform/cli optimize in.glb public/models/avatar.glb --compress meshopt --simplify false --join false --flatten false --instance false --palette false --texture-compress webp --texture-size 1024`
-- **150+ Supervised Student Projects Cohort**:
-  `src/content/supervisedProjects.ts`
-- **Translations & UI Copy**:
-  - English: `messages/en.json`
-  - Pashto: `messages/ps.json`
-  - Dari / Persian: `messages/fa.json`
-  - Urdu: `messages/ur.json`
+| What | Where |
+|---|---|
+| Papers, jobs, education, skills, certificates, repositories, websites | `src/content/profile.ts` |
+| Student projects | `src/content/supervisedProjects.ts` |
+| Home story and all interface text | `messages/en.json`, `ps.json`, `fa.json`, `ur.json` (keep the same keys in all four) |
+| Academic CV and résumé | `public/cv/`, keeping the file names |
+| Certificates | `public/certificates/`, linked from `profile.ts` |
+| Client website screenshots | `public/projects/`, then set `desktopImage` in `profile.ts`. Without one the site shows a plain card |
 
-### Replacing Static Assets:
-- **Profile Photo**: `public/images/obaidullah-miakhil.jpg`
-- **Academic CV**: `public/cv/Obaidullah-Miakhil-Academic-CV.pdf`
-- **Industry Résumé**: `public/cv/Obaidullah-Miakhil-Resume.pdf`
-- **Client Website Screenshots**: `public/projects/` (or run `npm run screenshots`)
+Student registration numbers in `supervisedProjects.ts` are removed before anything is sent to the browser. Keep it that way.
 
----
+## How it is built
 
-## 5. Deployment Instructions (Vercel + `obaidullah.online`)
+- **Next.js 16, React 19, TypeScript**, static pages in `app/[locale]/`. `next-intl` handles languages; Pashto, Dari and Urdu are right to left.
+- **Plain CSS** in `src/styles/`: `globals.css` (colours, type, header, footer), `story.css` (home), `pages.css` (other pages). Tailwind is there for a few small utilities.
+- **three.js** draws the character, only on the home page and only when the device can. `src/three/StoryAvatar.tsx` mounts it and `src/three/avatar/` animates it.
+- **The story** is explained in [`docs/STORY.md`](docs/STORY.md): chapters, design rules, how he moves.
 
-1. **Push to GitHub**:
-   ```bash
-   git add .
-   git commit -m "chore(release): finalize portfolio for obaidullah.online"
-   git push origin main
-   ```
-2. **Import into Vercel**:
-   - Framework Preset: **Next.js**.
-   - Environment Variables (see `.env.example`):
-     - `NEXT_PUBLIC_SITE_URL=https://obaidullah.online`
-     - `GITHUB_TOKEN=` *(optional, increases GitHub API rate limit during ISR)*
-     - `NEXT_PUBLIC_GSC_VERIFICATION=` *(optional, if using meta tag verification instead of DNS TXT)*
-3. **Attach Custom Domain (`obaidullah.online`)**:
-   - In Vercel Project Settings → **Domains**: add `obaidullah.online` and `www.obaidullah.online`.
-   - Set `obaidullah.online` as the primary domain (`next.config.ts` also enforces a permanent 308 redirect from `www.obaidullah.online` to `https://obaidullah.online`).
-   - At your domain registrar DNS settings, configure:
-     - `A` record for `@` → `76.76.21.21`
-     - `CNAME` record for `www` → `cname.vercel-dns.com`
-4. **Search Engine Indexing**:
-   - `robots.ts` and page metadata automatically allow indexing when `VERCEL_ENV=production` and set `noindex` on `*.vercel.app` preview deployments.
-   - Verify `https://obaidullah.online` in **Google Search Console** and **Bing Webmaster Tools**, then submit `https://obaidullah.online/sitemap.xml`.
+### Design rules
 
----
+- One theme: paper `#F4F1EA`, ink `#141413`, and one orange `#F04400`. Small orange text uses `#B03600`, which is dark enough to read.
+- One typeface, Bricolage Grotesque, with Vazirmatn for right-to-left languages. Both are self-hosted.
+- No gradients. The build fails if one appears.
+- Motion respects "reduce motion", and every page works with a keyboard.
 
-## 6. Remaining Optional Placeholders
+### Replace the character
 
-The following items in `src/content/profile.ts` remain optional and render nothing on the live site while empty:
+Any Avaturn or Ready Player Me style export with ARKit face shapes should work. Compress it first:
 
-1. `orcidUrl`: Add your ORCID identifier URL (`https://orcid.org/0000-...`) once registered.
-2. `gscToken`: Set via `NEXT_PUBLIC_GSC_VERIFICATION` or DNS TXT record.
+```bash
+npx @gltf-transform/cli optimize in.glb public/models/avatar.glb --compress meshopt --simplify false \
+  --join false --flatten false --instance false --palette false --texture-compress webp --texture-size 1024
+```
+
+Then render the stills, share images and icons again. Do the same after changing a gesture, the light, or the name and role lines in `messages/`:
+
+```bash
+npm install --no-save esbuild playwright && npx playwright install chromium
+node scripts/render-assets/index.mjs
+```
+
+## Deploy
+
+The site is set up for Vercel. Once this repository is connected to the Vercel project (Settings → Git), every push to `main` is built and published. If it isn't connected, publish with `npx vercel --prod`. Settings (see `.env.example`):
+
+- `NEXT_PUBLIC_SITE_URL`: `https://obaidullah.online`
+- `GITHUB_TOKEN`: optional, raises the GitHub API limit for repository stars
+- `NEXT_PUBLIC_GSC_VERIFICATION`: optional, for Google Search Console
+
+Only the production deployment can be indexed by search engines; previews are marked `noindex`. The `www` address redirects to the main one.

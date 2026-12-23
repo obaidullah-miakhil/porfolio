@@ -54,13 +54,11 @@ function Rise({ order, children }: { order: number; children: React.ReactNode })
 
 /** The one number a chapter turns on, with what it means. */
 function Stat({
-  chapter,
   value,
   caption,
   duration,
   meter,
 }: {
-  chapter: ChapterId;
   value: string;
   caption: string;
   duration?: number;
@@ -69,7 +67,7 @@ function Stat({
 }) {
   return (
     <div className="chapter-stat">
-      <CountUp value={value} chapter={indexOf(chapter)} duration={duration} />
+      <CountUp value={value} duration={duration} />
       <span className="chapter-stat-caption" dir="auto">
         {caption}
       </span>
@@ -208,7 +206,7 @@ export default async function HomePage({
               </p>
             </Rise>
             <Rise order={1}>
-              <Stat chapter="roots" value={getGrade('high-school')} caption={t('roots.statCaption')} />
+              <Stat value={getGrade('high-school')} caption={t('roots.statCaption')} />
             </Rise>
           </>
         )}
@@ -227,7 +225,7 @@ export default async function HomePage({
               </p>
             </Rise>
             <Rise order={2}>
-              <Stat chapter="border" value={String(internships)} caption={t('border.statCaption')} duration={900} />
+              <Stat value={String(internships)} caption={t('border.statCaption')} duration={900} />
             </Rise>
           </>
         )}
@@ -242,7 +240,6 @@ export default async function HomePage({
             </Rise>
             <Rise order={1}>
               <Stat
-                chapter="paper"
                 value="0.777"
                 caption={t('paper.statCaption')}
                 meter={{ score: 0.777, baseline: 0.33, label: t('paper.baseline') }}
@@ -270,7 +267,6 @@ export default async function HomePage({
             </Rise>
             <Rise order={1}>
               <Stat
-                chapter="question"
                 value="0.983"
                 caption={t('question.statCaption')}
                 meter={{ score: 0.983, baseline: 0.5, label: t('question.baseline') }}
@@ -295,7 +291,7 @@ export default async function HomePage({
               </p>
             </Rise>
             <Rise order={1}>
-              <Stat chapter="teaching" value={profile.supervisedProjectsTotal} caption={t('teaching.statCaption')} />
+              <Stat value={profile.supervisedProjectsTotal} caption={t('teaching.statCaption')} />
             </Rise>
             <Rise order={2}>
               <div className="chapter-links">

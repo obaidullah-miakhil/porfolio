@@ -3,46 +3,67 @@
 The home page is a single walk through Obaidullah's path. The visitor scrolls,
 the world slides sideways, and the 3D character walks along a timeline that
 runs under his feet. At each stop he turns to face the visitor and acts out
-that chapter. Every fact comes from `src/content/profile.ts`.
+that chapter. Facts come from `src/content/profile.ts` and the CV in
+`public/cv/`; the wording lives under `story` in `messages/*.json`.
 
 The arc: **an exam → a border → a dataset → a harder question → passing it on
 → building → what's next.** It reads as one person's path, not a list of
 sections.
 
-| # | Stop on the timeline | Chapter | What he does | The beat |
-|---|---|---|---|---|
-| 0 | Now | **Hi. I'm Obaidullah.** | Waves | Who he is, in one line. "Scroll — I'll walk you through it." |
-| 1 | 2019 · Jalalabad | **It started with an exam.** | Hand on chin, remembering | 92.98% in high school, then the Kankor national exam placed him in Computer Science. |
-| 2 | 2021 · Haripur | **Then a scholarship took me across a border.** | Hands on hips | HEC Allama Iqbal Scholarship to PAF-IAST. Five internships writing real software. Won Robo Tech 01 (2023). |
-| 3 | 2024 · First dataset | **My first real dataset: 678,881 insurance claims.** | Points at the number | Cube Healthcare → BS thesis → Frontiers in Health Services (Scopus Q1), PR-AUC 0.777 vs a 0.330 baseline. |
-| 4 | 2025 · The question | **Can a model spot a brain bleed, and say when it's not sure?** | Open palm, presenting | MS AI (4.00/4.00) and SPCAI: gatekeeper → specialist → MC Dropout abstain. 38 → 21 min turnaround (RSNA 2026 abstract, submitted). |
-| 5 | 2025 · The lab | **Along the way, I started teaching.** | Explaining with both hands | Lab engineer, 150+ supervised student projects that ship, a 144-hour Power BI workshop for 50+ graduates. |
-| 6 | Always · The workbench | **I still build things people use.** | Typing on an invisible keyboard | LLM admissions chatbot, emotion detector, federated learning, two client websites. |
-| 7 | 2027 · Next | **Next: a PhD.** | Waves goodbye | PhD in CS from Sept 2027 (medical AI, trustworthy DL, multilingual NLP), and open to AI/ML roles. Contact. |
+| # | Stop on the timeline | Chapter | What he does | What is drawn around him | The beat |
+|---|---|---|---|---|---|
+| 1 | Now · Haripur | **Hi. I'm Obaidullah.** | Waves, says hello | A signpost, tall mountains | Who he is in one line, with shortcuts for people in a hurry. |
+| 2 | 2019 · Jalalabad | **It started with an exam.** | Hand on chin, remembering | An orange tree, an exam desk | 92.98% in high school, then the Kankor placed him in Computer Science. He starts teaching English. |
+| 3 | 2021 · Haripur | **Then a scholarship took me across a border.** | Hands on hips, straightens his tie | A barrier that lifts, a suitcase | HEC Allama Iqbal Scholarship to PAF-IAST. Five internships. Robo Tech 01 winner in 2023. |
+| 4 | 2024 · First dataset | **My first real dataset: 678,881 insurance claims.** | Points at the number | Stacks of claims | Cube Healthcare → final year project → Frontiers in Health Services. PR-AUC 0.777 against a no-skill 0.330. |
+| 5 | 2025 · The question | **Can a model spot a brain bleed, and say when it isn't sure?** | Open palm, presenting | A CT scanner | M.S. AI (4.00/4.00) and SPCAI. AUROC 0.983 on 752,802 CT slices, papers under review. |
+| 6 | 2025 · The lab | **Along the way, I kept teaching.** | Explains with both hands | A whiteboard, student desks | Lab engineer, 800+ students, 250+ supervised projects, a 144-hour Power BI workshop. |
+| 7 | Always · The workbench | **I still build things people use.** | Types on a laptop | A desk, a small robot | Admissions chatbot, emotion detector, federated Gleason grading, two client websites. |
+| 8 | 2027 · What's next | **Next: a PhD.** | Opens his arms | The sun coming up | PhD from September 2027, and open to AI/ML roles. Contact. |
+
+The mountains are tall in Afghanistan and sink to low hills after the border.
 
 ## Design rules that serve the story
 
 - **One bright colour.** Warm paper background, near-black ink, one signal
   orange used only for what matters: the timeline, the key number of each
-  chapter, the primary action.
-- **Motion has a job.** The character walks only while the visitor scrolls,
-  so movement means "time passes". Headlines rise in word by word when their
-  chapter arrives, and each chapter's one key number counts up. Nothing loops
-  in the background for show; the only ambient touch is his gaze gently
-  following the visitor's cursor.
-- **Glass over warm light.** Chapter cards, the header, the timeline labels
-  and the chapter rail are frosted glass. Behind them, a few large blurred
-  shapes in the same oranges and sand drift slower than the walk, so the
-  glass always has something to frost and the page gains depth.
-- **Fits every screen.** The character's canvas sits between the header and
-  the ground line so he's never cropped. Cards that would overflow a short
-  screen scale down (CSS `zoom`, to 0.72× at most) instead of spilling.
-- **A cue to scroll.** A small glass pill ("Scroll to explore" with a mouse,
-  or "Swipe up to explore" on touch screens) shows at the start and comes
-  back after six idle seconds at a stop.
-- **Landscape.** Vertical scroll drives a horizontal journey. Left/right
-  arrow keys and the chapter rail at the bottom jump between stops.
-- **Still readable without the show.** Without JavaScript or with reduced
-  motion, the chapters stack vertically as a plain, complete page. Devices
-  that can't run WebGL keep the walk but show his photo instead of the 3D
-  character.
+  chapter, the primary action, one detail in each drawing.
+- **Motion has a job.** The character walks only while the visitor scrolls, so
+  movement means "time passes". Headlines rise word by word when their chapter
+  arrives, and each chapter's one key number counts up. Three things in the
+  scenery happen once, when he gets there: the barrier lifts, the scanner's arc
+  draws itself, the sun rises.
+- **Everything is to scale.** `--m` in `src/styles/story.css` is one metre at
+  his size. The scenery is drawn in centimetres, so a desk is desk height.
+- **Glass over warm light.** Cards, header and chapter rail are frosted glass
+  over a few large blurred shapes in the same oranges and sand.
+- **Fits every screen.** His canvas sits between the header and the ground
+  line, so his head and shoes are never cropped. A card that would overflow a
+  short screen scales down (to 0.72× at most) instead of spilling.
+- **A cue to scroll.** A small glass pill shows at the start and comes back
+  after six idle seconds at a stop. He also beckons now and then.
+- **Landscape.** Vertical scroll drives a horizontal journey. The arrow keys
+  and the chapter rail jump between stops, and tabbing to a link brings its
+  chapter into view.
+- **Still complete without the show.** Without JavaScript or with reduced
+  motion, the chapters stack vertically with a still of him in each one.
+  Devices without WebGL keep the walk and use the same stills.
+
+## How he moves
+
+There are no animation clips in the model. `src/three/avatar/` moves the
+skeleton in code:
+
+- `locomotion.ts` plans footsteps from the distance travelled and solves the
+  legs with inverse kinematics, so his feet stay planted at any scroll speed.
+  Fast scrolling turns the walk into a jog.
+- `gestures.ts` holds each gesture as a list of timed beats: a pose, where he
+  looks, whether he is talking or smiling. To change what he does in a chapter,
+  edit its beats there.
+- `face.ts` drives blinks, brows, speech and the eyelids; `rig.ts` combines
+  everything each frame; `stage.ts` owns the light, floor and camera.
+
+The stills in `public/images/avatar/` are frames of the same animation, taken
+at the times in `src/components/story/stills.ts`. The live character starts
+from that exact frame, so the swap doesn't show. **After changing the model, a
+gesture or the light, render them again** (see the README).

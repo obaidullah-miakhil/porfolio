@@ -80,14 +80,14 @@ export class AvatarStage {
     const room = new RoomEnvironment();
     const env = pmrem.fromScene(room, 0.03);
     this.scene.environment = env.texture;
-    this.scene.environmentIntensity = 0.62;
+    this.scene.environmentIntensity = 0.6;
     room.dispose();
     pmrem.dispose();
     this.disposables.push(env);
 
     const side = this.direction;
     // Key: a warm window, high on the side he faces
-    const key = new THREE.DirectionalLight('#FFF1E0', 2.7);
+    const key = new THREE.DirectionalLight('#FFF0DE', 2.05);
     key.position.set(1.7 * side, 4.4, 3);
     key.target.position.set(0, 0.9, 0);
     if (!light) {
@@ -104,7 +104,7 @@ export class AvatarStage {
       key.shadow.radius = 5;
     }
     // Fill: cooler and soft from the other side, so the dark suit keeps its folds
-    const fill = new THREE.DirectionalLight('#E6ECF5', 0.95);
+    const fill = new THREE.DirectionalLight('#E6ECF5', 0.6);
     fill.position.set(-3 * side, 1.6, 2.4);
     // Rim: the page's orange catching his edge
     const rim = new THREE.DirectionalLight('#FF8A4A', 2.6);
@@ -173,9 +173,10 @@ export class AvatarStage {
         // Adds only what the wet surface of an eye reflects
         const cornea = new THREE.MeshPhysicalMaterial({
           color: '#000000',
-          roughness: 0.02,
+          roughness: 0.05,
           metalness: 0,
-          envMapIntensity: 1.6,
+          specularIntensity: 0.35,
+          envMapIntensity: 0.5,
           transparent: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
@@ -189,7 +190,7 @@ export class AvatarStage {
         source.envMapIntensity = 1;
       } else if (/Head|Body/i.test(name)) {
         source.envMapIntensity = 0.85;
-        source.roughness = 0.92;
+        source.roughness = 0.9;
         softenSkin(source);
       } else if (/lashes/i.test(name)) {
         // Solid lash strips read as eyeliner; let some light through
@@ -293,7 +294,7 @@ function softenSkin(material: THREE.MeshStandardMaterial) {
       `
       float lit = clamp(dot(reflectedLight.directDiffuse, vec3(0.333)) / max(dot(diffuseColor.rgb, vec3(0.333)), 0.001), 0.0, 1.0);
       float edge = smoothstep(0.0, 0.35, lit) * (1.0 - smoothstep(0.35, 0.95, lit));
-      outgoingLight += diffuseColor.rgb * vec3(0.16, 0.035, 0.015) * edge;
+      outgoingLight += diffuseColor.rgb * vec3(0.13, 0.035, 0.018) * edge;
       #include <opaque_fragment>`
     );
   };

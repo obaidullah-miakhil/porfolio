@@ -1,29 +1,28 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { onActiveChapter, storyState } from './storyState';
 
 /**
- * Counts from `from` to the number in `value` when its chapter becomes active.
+ * Counts from `from` to the number in `value` when its card comes into view.
  * Keeps the source formatting (separators, decimals, suffix such as "+" or "%").
- * The final value is server-rendered, so the number is right without JS.
+ * The final value is server-rendered, so the number is right without JS, and
+ * screen readers always get the final one.
  */
 export function CountUp({
   value,
   from = 0,
-  chapter,
   duration = 1400,
 }: {
   value: string;
   from?: number;
-  chapter: number;
   duration?: number;
 }) {
   const ref = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !document.documentElement.classList.contains('story-js')) return;
+    const panel = el?.closest('.chapter');
+    if (!el || !panel || !document.documentElement.classList.contains('story-js')) return;
 
     const match = value.match(/^([^\d]*)([\d,]*\.?\d+)(.*)$/);
     if (!match) return;
@@ -53,20 +52,31 @@ export function CountUp({
       frame = requestAnimationFrame(tick);
     };
 
-    el.textContent = format(from);
-    if (storyState.active === chapter) run();
-    const off = onActiveChapter((active) => {
-      if (active === chapter) run();
-    });
-    return () => {
-      off();
+    // The stage marks a chapter as shown in the same moment its words rise
+    let shown = false;
+    const sync = () => {
+      if (panel.hasAttribute('data-shown') === shown && shown) return;
+      shown = panel.hasAttribute('data-shown');
       cancelAnimationFrame(frame);
+      if (shown) run();
+      else el.textContent = format(from);
     };
-  }, [value, from, chapter, duration]);
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(panel, { attributes: true, attributeFilter: ['data-shown'] });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      el.textContent = value;
+    };
+  }, [value, from, duration]);
 
   return (
-    <span ref={ref} className="chapter-stat-value">
-      {value}
+    <span className="chapter-stat-value">
+      <span ref={ref} aria-hidden="true">
+        {value}
+      </span>
+      <span className="sr-only">{value}</span>
     </span>
   );
 }

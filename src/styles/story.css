@@ -115,7 +115,7 @@ html.story-js .chapter-body {
   /* Above the scenery of this chapter and the next */
   z-index: 1;
   inset-inline-start: 44vw;
-  width: min(50vw, 680px);
+  width: min(50vw, 720px);
   top: calc(var(--header-h) + 2vh);
   height: calc(var(--ground-y) - var(--header-h) - 5vh);
   display: flex;
@@ -555,7 +555,7 @@ html.story-js .story-cue[data-visible] {
 }
 
 .chapter-title {
-  font-size: clamp(2.1rem, 4.2vw, 4.2rem);
+  font-size: clamp(1.9rem, min(4.2vw, 6.6svh), 4.2rem);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: -0.04em;
@@ -585,7 +585,7 @@ html.story-js .story-cue[data-visible] {
 }
 
 .chapter-stat-value {
-  font-size: clamp(2.8rem, 5.6vw, 5.4rem);
+  font-size: clamp(2.4rem, min(5.6vw, 8.4svh), 5.4rem);
   font-weight: 750;
   line-height: 0.95;
   letter-spacing: -0.045em;
@@ -841,6 +841,26 @@ html.story-js .chapter[data-shown] .meter-fill {
   .story .btn-primary,
   .story .btn-quiet {
     min-height: 40px;
+  }
+
+  .build-list li {
+    padding: 0.45rem 0;
+  }
+}
+
+/* Laptops with little height: keep the body text large, drop the aside */
+@media (max-height: 780px) and (min-width: 821px) {
+  .story {
+    --ground-y: 81svh;
+  }
+
+  html.story-js .chapter-card {
+    gap: 0.8rem;
+    padding: 22px 28px 24px;
+  }
+
+  .chapter-text-extra {
+    display: none;
   }
 
   .build-list li {
