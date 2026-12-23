@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { storyState, type StoryChapterMeta } from '@/components/story/storyState';
+import { insistsOn3D } from '@/lib/device';
 import { STOPS } from './world/stops';
 import { WorldStage } from './world/WorldStage';
 
@@ -9,6 +10,9 @@ import { WorldStage } from './world/WorldStage';
 const PIXEL_BUDGETS = [2_600_000, 1_700_000, 1_100_000, 700_000];
 const MAX_PIXEL_RATIO = 2;
 const SLOW_FRAME = 1 / 38;
+/** This many frames in a row slower than 8 a second, and the line drawings come back. */
+const CRAWL_FRAME = 1 / 8;
+const CRAWL_LIMIT = 12;
 
 /**
  * Mounts the 3D scenery behind him. Like him, it reads the shared scroll state
@@ -33,10 +37,13 @@ export default function StoryWorld({
     let frame = 0;
     let running = false;
     let visible = true;
+    let lost = false;
     let last = 0;
     let budget = window.matchMedia('(pointer: coarse)').matches ? 1 : 0;
     let slow = 0;
     let measured = 0;
+    let crawling = 0;
+    const insist = insistsOn3D();
     let drew = false;
 
     const stage = new WorldStage(
@@ -60,6 +67,13 @@ export default function StoryWorld({
 
     /** Trade sharpness, then shadows, for smoothness. Only counts frames drawn back to back. */
     const watchSpeed = (dt: number) => {
+      crawling = dt > CRAWL_FRAME ? crawling + 1 : 0;
+      if (crawling >= CRAWL_LIMIT && !insist) {
+        lost = true;
+        setRunning();
+        onReady(false);
+        return;
+      }
       if (dt > 0.25) return;
       measured += 1;
       if (dt > SLOW_FRAME) slow += 1;
@@ -88,7 +102,7 @@ export default function StoryWorld({
     };
 
     const setRunning = () => {
-      const next = visible && !document.hidden;
+      const next = visible && !lost && !document.hidden;
       if (next === running) return;
       running = next;
       cancelAnimationFrame(frame);
@@ -117,7 +131,15 @@ export default function StoryWorld({
     };
     const onLost = (e: Event) => {
       e.preventDefault();
+      lost = true;
+      setRunning();
       onReady(false);
+    };
+    const onRestored = () => {
+      lost = false;
+      stage.redraw();
+      setRunning();
+      onReady(true);
     };
 
     resize();
@@ -132,6 +154,7 @@ export default function StoryWorld({
     sticky.addEventListener('click', onClick);
     document.addEventListener('visibilitychange', setRunning);
     canvas.addEventListener('webglcontextlost', onLost);
+    canvas.addEventListener('webglcontextrestored', onRestored);
 
     // Shaders first, off the main thread where the browser can, so nothing stutters
     stage.update(0, storyState.position);
@@ -156,6 +179,7 @@ export default function StoryWorld({
       sticky.removeAttribute('data-over-prop');
       document.removeEventListener('visibilitychange', setRunning);
       canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
       stage.dispose();
       storyState.notice = null;
       onReady(false);

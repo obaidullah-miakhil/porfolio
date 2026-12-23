@@ -299,6 +299,11 @@ export class WorldStage {
     return this.renderer.compileAsync(this.scene, this.camera);
   }
 
+  /** Draws again even if nothing moved, as after the browser took the canvas away. */
+  redraw() {
+    this.stale = true;
+  }
+
   /** Slow device: no more shadow map. */
   simplify() {
     if (!this.renderer.shadowMap.enabled) return false;
