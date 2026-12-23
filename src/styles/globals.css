@@ -689,6 +689,10 @@
   }
 }
 
+@page {
+  margin: 15mm 14mm;
+}
+
 @media print {
   :root {
     --bg: #FFFFFF;
@@ -700,10 +704,11 @@
   }
 
   html {
-    font-size: 10.5pt;
+    font-size: 10pt;
   }
 
   .ambient,
+  .skip-to-content,
   .site-header,
   .site-footer,
   .figure,

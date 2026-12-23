@@ -650,15 +650,52 @@
 
 @media print {
   .page {
-    gap: 22px;
+    gap: 18px;
     padding: 0;
     max-width: none;
+  }
+
+  .page-hero-text {
+    padding: 0;
+  }
+
+  .page-hero .chapter-eyebrow,
+  .page-actions {
+    display: none;
+  }
+
+  .page-title {
+    margin-top: 0;
+  }
+
+  /* Skill groups stay whole */
+  .card-grid {
+    gap: 12px 24px;
+  }
+
+  .pill-row {
+    break-inside: avoid;
+  }
+
+  .row-title {
+    break-after: avoid;
   }
 
   .page-hero,
   .page-section {
     display: block;
+    min-height: 0;
+    padding: 0;
     border: 0;
+  }
+
+  .page-hero::before,
+  .page-hero::after {
+    display: none;
+  }
+
+  .section-head {
+    break-after: avoid;
   }
 
   .page-title {
