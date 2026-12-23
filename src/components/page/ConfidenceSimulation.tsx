@@ -293,32 +293,32 @@ export function ConfidenceSimulation({ labels }: { labels: SimulationLabels }) {
     <div className="panel sim no-print">
       <dl className="sim-numbers">
         <div>
-          <dt dir="auto">{labels.answered}</dt>
+          <dt>{labels.answered}</dt>
           <dd>{answered}</dd>
         </div>
         <div className="sim-hot">
-          <dt dir="auto">{labels.wrong}</dt>
+          <dt>{labels.wrong}</dt>
           <dd>{wrong}</dd>
         </div>
         <div>
-          <dt dir="auto">{labels.passed}</dt>
+          <dt>{labels.passed}</dt>
           <dd>{passed}</dd>
         </div>
         <div>
-          <dt dir="auto">{labels.avoided}</dt>
+          <dt>{labels.avoided}</dt>
           <dd>{avoided}</dd>
         </div>
       </dl>
 
       <div className="sim-field" aria-hidden="true">
-        <span dir="auto">{labels.no}</span>
-        <span dir="auto">{labels.yes}</span>
+        <span>{labels.no}</span>
+        <span>{labels.yes}</span>
         <canvas ref={canvasRef} />
       </div>
 
       <div className="sim-controls">
         <label className="sim-slider">
-          <span dir="auto">
+          <span>
             {labels.slider} <b>{sure}%</b>
           </span>
           <input
@@ -355,7 +355,7 @@ export function ConfidenceSimulation({ labels }: { labels: SimulationLabels }) {
         <li data-look="passed">{labels.passed}</li>
         <li data-look="avoided">{labels.avoided}</li>
       </ul>
-      <p className="meta-line" dir="auto">
+      <p className="meta-line">
         {labels.note}
       </p>
     </div>

@@ -1,10 +1,11 @@
 /**
  * Regenerates the images that are drawn from the site's own code:
  *   public/images/avatar/*.webp   posed stills of the 3D character
- *   public/og/*.jpg               share images, one per language
+ *   public/og/*.jpg               share images, one per language, with the 3D sunrise
  *   app/icon.png, app/apple-icon.png, public/icons/*.png
  *
- * Run it after changing the avatar, his gestures, or the names and role lines:
+ * Run it after changing the avatar, his gestures, the light, the last stop, or
+ * the names and role lines:
  *   npm i --no-save esbuild playwright && node scripts/render-assets/index.mjs
  */
 import fs from 'node:fs';
@@ -78,7 +79,7 @@ await Promise.all(
         .webp({ quality: 82, alphaQuality: 90 })
         .toFile(at(`public/images/avatar/${gesture}.webp`));
     }
-    await page.close();
+    if (page !== studios[0]) await page.close();
   })
 );
 
@@ -95,7 +96,12 @@ async function shot(html, width, height, file, options) {
 }
 
 const NAMES = { en: 'Obaidullah Miakhil', fa: 'عبیدالله میاخیل', ps: 'عبیدالله میاخیل', ur: 'عبیداللہ میاخیل' };
-const figure = `data:image/png;base64,${stills.greet.toString('base64')}`;
+// The sunrise at the end of the walk, with him waving in front of it
+const FIGURE_HEIGHT = 640;
+const FEET_X = 904;
+const figure = await studios[0].evaluate((args) => window.renderStill(...args), ['greet', WIDTH, HEIGHT, 1]);
+const backdrop = (rtl) =>
+  studios[0].evaluate((args) => window.renderWorld(...args), [7, 1200, FIGURE_HEIGHT, rtl ? 1200 - FEET_X : FEET_X, rtl ? -1 : 1]);
 
 for (const [locale, name] of Object.entries(NAMES)) {
   const { identity } = JSON.parse(fs.readFileSync(at(`messages/${locale}.json`), 'utf8'));
@@ -105,18 +111,19 @@ for (const [locale, name] of Object.entries(NAMES)) {
       * { box-sizing: border-box; margin: 0; }
       body { width: 1200px; height: 630px; overflow: hidden; background: #F4F1EA; color: #141413;
              font-family: ${rtl ? 'Arabic, Latin' : 'Latin, Arabic'}; position: relative; }
-      .sun { position: absolute; width: 400px; height: 400px; border-radius: 50%; background: #F04400;
-             inset-inline-end: 96px; bottom: 122px; }
       .ground { position: absolute; inset-inline: 0; bottom: 0; height: 78px; background: #EDE7DB; border-top: 2px solid #141413; }
-      img { position: absolute; height: 640px; inset-inline-end: 27px; bottom: -24px; ${rtl ? 'transform: scaleX(-1);' : ''} }
-      .text { position: absolute; inset-inline-start: 72px; top: 0; bottom: 78px; width: 590px; display: flex;
-              flex-direction: column; justify-content: center; gap: 22px; }
+      img { position: absolute; height: ${FIGURE_HEIGHT}px; bottom: -24px; }
+      .world { left: 0; }
+      .him { inset-inline-end: 27px; ${rtl ? 'transform: scaleX(-1);' : ''} }
+      /* Name and role above the mountains, the rest on the plain hill below them */
+      .text { position: absolute; inset-inline-start: 72px; top: ${rtl ? 52 : 32}px; height: ${rtl ? 440 : 448}px; width: 640px;
+              display: flex; flex-direction: column; gap: ${rtl ? 12 : 17}px; }
       h1 { font-size: ${rtl ? 92 : 104}px; line-height: ${rtl ? 1.3 : 0.95}; font-weight: 750; letter-spacing: ${rtl ? 0 : '-0.045em'}; }
-      p { font-size: 34px; line-height: ${rtl ? 1.6 : 1.3}; font-weight: 600; }
-      small { font-size: 25px; line-height: 1.5; color: #57544E; }
+      p { font-size: ${rtl ? 27 : 29}px; white-space: nowrap; line-height: ${rtl ? 1.6 : 1.3}; font-weight: 600; }
+      small { margin-top: auto; font-size: 25px; line-height: 1.5; color: #57544E; }
       footer { position: absolute; bottom: 21px; inset-inline-start: 72px; font-size: 25px; font-weight: 600; font-family: Latin; }
     </style>
-    <div class="sun"></div><div class="ground"></div><img src="${figure}">
+    <div class="ground"></div><img class="world" src="${await backdrop(rtl)}"><img class="him" src="${figure}">
     <div class="text"><h1>${name}</h1><p>${identity.roleLine.replace('&', '&amp;')}</p><small>${identity.subLine.replace(' — ', '<br>')}</small></div>
     <footer>obaidullah.online</footer></html>`,
     1200,

@@ -28,12 +28,12 @@ export function Footer() {
           <CopyButton compact text={profile.emailPrimary} label={tCta('copyEmail')} done={tCta('copied')} />
         </div>
         <LocalTime template={t.raw('time')} />
-        <p className="meta-line" dir="auto">
+        <p className="meta-line">
           {t('line')}
         </p>
       </div>
       <nav aria-label={t('pages')}>
-        <h2 dir="auto">{t('pages')}</h2>
+        <h2>{t('pages')}</h2>
         <ul>
           <li>
             <Link href="/research">{tNav('research')}</Link>
@@ -47,7 +47,7 @@ export function Footer() {
         </ul>
       </nav>
       <nav aria-label={t('elsewhere')}>
-        <h2 dir="auto">{t('elsewhere')}</h2>
+        <h2>{t('elsewhere')}</h2>
         <ul className="footer-columns">
           {elsewhere.map(([label, url]) => (
             <li key={label}>

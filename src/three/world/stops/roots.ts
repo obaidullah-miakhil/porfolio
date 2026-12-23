@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { drop, easeOut, span, wobble } from '../motion';
+import { drop, easeInOut, easeOut, span, wobble } from '../motion';
 import { Model, type PaperMaterials } from '../paper';
 import { Stop, type Clock } from '../stop';
 import { FRUIT, fruitAt, orange, orangeTree, tuft } from './nature';
@@ -11,6 +11,8 @@ export class Roots extends Stop {
   private tree: THREE.Object3D;
   private ripe: THREE.Object3D;
   private loose: THREE.Object3D;
+  private exam: THREE.Object3D;
+  private pencil: THREE.Object3D;
 
   constructor(materials: PaperMaterials) {
     super(materials);
@@ -29,7 +31,11 @@ export class Roots extends Stop {
     this.stand(plant(1.12, 4), [-1.62, -1.75], 0.4);
     this.tree = this.stand(plant(1.32, 6), [-0.86, -0.95], 0, 'tree');
     this.stand(wall(), [-1.2, -0.5], 0.05);
-    this.stand(desk(), [0.86, -0.45], -0.32, 'desk');
+    const table = desk().build(materials);
+    this.exam = new Model().box(0.2, 0.006, 0.27, 'orange').build(materials);
+    this.pencil = new Model().rod(0.008, 0.17, 'paper', { turn: [0, 0, Math.PI / 2] }, 6).build(materials);
+    table.add(this.exam, this.pencil);
+    this.stand(table, [0.86, -0.45], -0.32, 'desk');
     this.stand(tuft(1.2, 5), [-0.42, -0.4]);
     this.stand(tuft(1.4, 6), [1.75, -0.9]);
 
@@ -45,6 +51,14 @@ export class Roots extends Stop {
     this.fall(this.ripe, t - 2.2, -0.52, -0.28, 0.2);
     // Shake the tree and another comes down
     this.fall(this.loose, shaken - 0.25, -1.02, -0.22, -0.16);
+    // Touch the desk: the exam paper turns over in the air, the pencil hops
+    const turned = span(since('desk'), 0, 1.15);
+    const up = Math.sin(turned * Math.PI);
+    this.exam.position.set(-0.06, 0.741 + up * 0.34, 0.02);
+    this.exam.rotation.set(easeInOut(turned) * Math.PI * 2, 0.14, 0);
+    const hop = span(since('desk'), 0.1, 0.5);
+    this.pencil.position.set(0.13, 0.747 + Math.sin(hop * Math.PI) * 0.09, 0.05);
+    this.pencil.rotation.set(0, 0.5 + easeOut(hop) * Math.PI, 0);
   }
 
   private fall(ball: THREE.Object3D, t: number, x: number, z: number, roll: number) {
@@ -72,8 +86,5 @@ function desk() {
   const model = new Model().box(0.62, 0.035, 0.42, 'paper', { at: [0, 0.72, 0] }).box(0.52, 0.09, 0.34, 'card', { at: [0, 0.655, 0] });
   for (const x of [-0.27, 0.27]) for (const z of [-0.17, 0.17]) model.box(0.035, 0.7, 0.035, 'sand', { at: [x, 0.35, z] });
   model.box(0.54, 0.03, 0.03, 'sand', { at: [0, 0.2, -0.17] });
-  // The exam paper, its lines, and a pencil
-  model.box(0.2, 0.006, 0.27, 'orange', { at: [-0.06, 0.741, 0.02], turn: [0, 0.14, 0] });
-  model.rod(0.008, 0.17, 'paper', { at: [0.13, 0.747, 0.05], turn: [0, 0.5, Math.PI / 2] }, 6);
   return model;
 }

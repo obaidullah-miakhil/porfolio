@@ -51,7 +51,28 @@ The mountains are tall in Afghanistan and sink to low hills after the border.
   chapter into view.
 - **Still complete without the show.** Without JavaScript or with reduced
   motion, the chapters stack vertically with a still of him in each one.
-  Devices without WebGL keep the walk and use the same stills.
+  Devices without a graphics card to draw with keep the walk, with the same
+  stills and the scenery as flat line drawings.
+
+## The world around him
+
+On the home page the scenery is a paper pop-up book. Each stop lies folded on
+the ground and stands up as he comes near; the line drawings in `Scenery.tsx`
+are what shows before that, and wherever 3D can't run.
+
+- `src/three/world/stops/` has one file per stop, built from boxes, rods and cut
+  shapes with the `Model` helper in `paper.ts`. Units are metres next to him.
+  `props` are the pieces that fold, `move()` is what happens when he arrives,
+  `notices` are the moments he turns to look at.
+- **Things to touch.** Click or tap the signpost, orange trees, barrier,
+  suitcase, papers, scanner, whiteboard, laptops, workbench or robot. Each
+  answers in its own way, and he looks at it.
+- **Light keeps the time of the story** (`src/three/daylight.ts`): a low morning at
+  the start, noon half way, evening at the workbench, sunrise behind him at the
+  end. He and the scenery share it.
+- **Nothing draws while nothing moves.** The scenery stops once a stop has
+  settled. It gives up sharpness, then shadows, when frames get slow, and hands
+  over to the line drawings if they crawl.
 
 ## How he moves
 
@@ -70,4 +91,5 @@ skeleton in code:
 The stills in `public/images/avatar/` are frames of the same animation, taken
 at the times in `src/components/story/stills.ts`. The live character starts
 from that exact frame, so the swap doesn't show. **After changing the model, a
-gesture or the light, render them again** (see the README).
+gesture, the light or the last stop (the share images show it), render them
+again** (see the README).

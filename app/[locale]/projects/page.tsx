@@ -68,7 +68,7 @@ export default async function ProjectsPage({
         id="repositories"
         index={1}
         title={t('repositoriesHeading')}
-        intro={<p dir="auto">{t('githubBlockSubtitle')}</p>}
+        intro={<p>{t('githubBlockSubtitle')}</p>}
       >
         <div className="card-grid">
           {repos.map((repo) => (
@@ -89,7 +89,7 @@ export default async function ProjectsPage({
         id="student-projects"
         index={3}
         title={tStudents('heading')}
-        intro={<p dir="auto">{tStudents('intro')}</p>}
+        intro={<p>{tStudents('intro')}</p>}
       >
         <StudentProjects projects={studentProjects} />
       </PageSection>

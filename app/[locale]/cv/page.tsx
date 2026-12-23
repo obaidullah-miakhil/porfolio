@@ -209,7 +209,7 @@ export default async function CvPage({
             </div>
           ))}
           <div className="panel">
-            <h3 className="row-title" dir="auto">
+            <h3 className="row-title">
               {t('languagesHeading')}
             </h3>
             <div className="pill-row">
@@ -228,7 +228,7 @@ export default async function CvPage({
       <PageSection id="recognition" index={5} title={t('recognitionHeading')}>
         <div className="card-grid">
           <div className="panel">
-            <h3 className="row-title" dir="auto">
+            <h3 className="row-title">
               {t('awards')}
             </h3>
             <ul className="row-list">
@@ -245,7 +245,7 @@ export default async function CvPage({
                 </li>
               ))}
             </ul>
-            <h3 className="row-title mt-8" dir="auto">
+            <h3 className="row-title mt-8">
               {t('talks')}
             </h3>
             <ul className="row-list">
@@ -272,7 +272,7 @@ export default async function CvPage({
             </ul>
           </div>
           <div className="panel">
-            <h3 className="row-title" dir="auto">
+            <h3 className="row-title">
               {t('certifications')}
             </h3>
             <ul className="row-list">

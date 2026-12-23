@@ -143,13 +143,13 @@ export function HeadScan({ labels }: { labels: HeadScanLabels }) {
         onPointerCancel={() => (drag.current = null)}
       >
         <canvas ref={canvasRef} />
-        <span className="meta-line" dir="auto">
+        <span className="meta-line">
           {labels.drag}
         </span>
       </div>
 
       <div className="scan-side">
-        <p className="scan-label" dir="auto">
+        <p className="scan-label">
           {labels.label} <strong>{labels.bleed}</strong>
         </p>
         <svg className="scan-film" viewBox="-1.12 -1.12 2.24 2.24" aria-hidden="true">
@@ -163,14 +163,14 @@ export function HeadScan({ labels }: { labels: HeadScanLabels }) {
           ))}
           {shapes.bleed ? <path className="film-blood" d={toPath(shapes.bleed)} data-found={marked || undefined} /> : null}
         </svg>
-        <p className="scan-task" dir="auto" aria-live="polite">
+        <p className="scan-task" aria-live="polite">
           {marked ? labels.found : !looked && shapes.bleed ? labels.spotted : labels.task}
         </p>
       </div>
 
       <div className="scan-controls">
         <label className="sim-slider">
-          <span dir="auto">{name}</span>
+          <span>{name}</span>
           <span className="scan-weights" aria-hidden="true">
             {WEIGHTS.map((weight, i) => (
               <i
@@ -201,7 +201,7 @@ export function HeadScan({ labels }: { labels: HeadScanLabels }) {
         </button>
       </div>
 
-      <p className="meta-line" dir="auto">
+      <p className="meta-line">
         {labels.note}
       </p>
     </div>

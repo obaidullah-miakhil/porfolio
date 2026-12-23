@@ -20,7 +20,7 @@ export function LocalTime({ template }: { template: string }) {
   }, []);
 
   return (
-    <p className="meta-line local-time" data-ready={time ? '' : undefined} dir="auto">
+    <p className="meta-line local-time" data-ready={time ? '' : undefined}>
       {before}
       <bdi>{time || '00:00'}</bdi>
       {after}

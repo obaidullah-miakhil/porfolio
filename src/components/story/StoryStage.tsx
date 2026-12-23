@@ -314,7 +314,7 @@ export function StoryStage({
             <button
               key={chapter.id}
               type="button"
-              dir="auto"
+             
               // On phones the visible label collapses to a dot
               aria-label={`${String(i + 1).padStart(2, '0')} ${chapter.label}`}
               aria-current={current === i ? 'step' : undefined}

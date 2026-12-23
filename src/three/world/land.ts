@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
-import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import type { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { easeInOut, clamp01, noise } from './motion';
+import { inkLine } from './paper';
 
 /** How far back each layer stands, in metres. Further ones pass by more slowly. */
 export const HILLS_AT = -7.5;
@@ -23,8 +24,8 @@ export class Land {
   private layers: { mesh: THREE.Mesh; lines: LineSegments2 }[] = [];
   private readonly hill = new THREE.MeshBasicMaterial({ color: HILL_COLOUR });
   private readonly rock = new THREE.MeshLambertMaterial({ color: '#EFE9DE', flatShading: true });
-  private readonly hillInk = new LineMaterial({ color: '#8E8172', linewidth: 1.1 });
-  private readonly rockInk = new LineMaterial({ color: '#B3A797', linewidth: 1 });
+  private readonly hillInk = inkLine({ color: '#8E8172', linewidth: 1.1 });
+  private readonly rockInk = inkLine({ color: '#B3A797', linewidth: 1 });
 
   /** `range(z)` tells which stretch of a layer at depth z will ever be on screen. */
   rebuild(range: (z: number) => Range) {

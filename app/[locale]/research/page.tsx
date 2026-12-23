@@ -136,7 +136,7 @@ export default async function ResearchPage({
               <span className="meter-fill" />
               <span className="meter-mark" />
             </div>
-            <span className="chapter-stat-caption" dir="auto">
+            <span className="chapter-stat-caption">
               {t('stats.praucDetail')}
             </span>
           </div>
@@ -144,7 +144,7 @@ export default async function ResearchPage({
 
         {unpublished.map((status) => (
           <div key={status} className="publication-group">
-            <h3 className="group-title" dir="auto">
+            <h3 className="group-title">
               {tStatus(status)}
               <span>{countPublications(status)}</span>
             </h3>
@@ -167,7 +167,7 @@ export default async function ResearchPage({
         ))}
       </PageSection>
 
-      <PageSection id="head-scan" index={2} title={tScan('heading')} intro={<p dir="auto">{tScan('intro')}</p>}>
+      <PageSection id="head-scan" index={2} title={tScan('heading')} intro={<p>{tScan('intro')}</p>}>
         <HeadScan
           labels={{
             slice: tScan.raw('slice'),
@@ -184,7 +184,7 @@ export default async function ResearchPage({
         />
       </PageSection>
 
-      <PageSection id="simulation" index={3} title={tSim('heading')} intro={<p dir="auto">{tSim('intro')}</p>}>
+      <PageSection id="simulation" index={3} title={tSim('heading')} intro={<p>{tSim('intro')}</p>}>
         <ConfidenceSimulation
           labels={{
             slider: tSim('slider'),
@@ -254,7 +254,7 @@ export default async function ResearchPage({
             ))}
           </ul>
           <div className="panel">
-            <h3 className="row-title" dir="auto">
+            <h3 className="row-title">
               {t('talksHeading')}
             </h3>
             <ul className="row-list">

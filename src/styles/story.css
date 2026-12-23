@@ -249,7 +249,7 @@ html.story-js .story-walked {
   transform-origin: left;
 }
 
-[dir="rtl"] .story-walked {
+html.story-js[dir="rtl"] .story-walked {
   transform-origin: right;
 }
 

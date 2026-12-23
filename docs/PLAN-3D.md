@@ -15,7 +15,7 @@ comes near, in the same ink lines, paper white and single orange as before.
 | 7 | Light follows the story from morning to sunrise; he looks at what happens around him | done |
 | 8 | Research page: a head scan to slice through, clearly marked as synthetic | done |
 | 9 | Speed, phones, right-to-left, reduced motion, no WebGL | done |
-| 10 | Final checks, new share images, docs | next |
+| 10 | Final checks, new share images, docs | done |
 
 Rules for every phase: no downloads for the scenery (it is built in code), the
 line drawings stay as first paint and fallback, nothing draws while nothing

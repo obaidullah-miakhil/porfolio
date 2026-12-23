@@ -28,6 +28,13 @@ export interface Placement {
 /** Thickness of a cut sheet of card. */
 export const SHEET = 0.014;
 
+/**
+ * A line of constant width. Its quads are built on screen, so in the mirrored
+ * world of right-to-left pages they face away; drawing both sides keeps them.
+ */
+export const inkLine = (options: ConstructorParameters<typeof LineMaterial>[0]) =>
+  new LineMaterial({ side: THREE.DoubleSide, ...options });
+
 /** Materials shared by every model, so the whole world compiles three shaders. */
 export class PaperMaterials {
   readonly face = new THREE.MeshLambertMaterial({
@@ -37,7 +44,7 @@ export class PaperMaterials {
     polygonOffsetUnits: 1,
   });
 
-  readonly fold = new LineMaterial({ color: COLOURS.ink, linewidth: 1.05, transparent: true, opacity: 0.85 });
+  readonly fold = inkLine({ color: COLOURS.ink, linewidth: 1.05, transparent: true, opacity: 0.85 });
 
   /** The outside line: the back of the model, grown by a fixed number of pixels. */
   readonly outline = new THREE.ShaderMaterial({

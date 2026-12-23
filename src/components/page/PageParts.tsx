@@ -26,14 +26,14 @@ export function PageHero({
   return (
     <header className="page-hero">
       <div className="page-hero-text">
-        <p className="chapter-eyebrow" dir="auto">
+        <p className="chapter-eyebrow">
           {eyebrow}
         </p>
-        <h1 className="page-title" dir="auto">
+        <h1 className="page-title">
           <Words text={title} />
         </h1>
         {lead ? (
-          <p className="page-lead" dir="auto">
+          <p className="page-lead">
             {lead}
           </p>
         ) : null}
@@ -66,7 +66,7 @@ export function PageSection({
     <section id={id} aria-labelledby={`${id}-heading`} className="page-section">
       <div className="section-head">
         <span className="section-index">{String(index).padStart(2, '0')}</span>
-        <h2 id={`${id}-heading`} className="section-title" dir="auto">
+        <h2 id={`${id}-heading`} className="section-title">
           {title}
         </h2>
         {intro ? <div className="section-intro">{intro}</div> : null}
@@ -82,7 +82,7 @@ export function StatStrip({ stats }: { stats: { value: string; label: string }[]
     <dl className="panel stat-strip">
       {stats.map((stat) => (
         <div key={stat.label}>
-          <dt dir="auto">{stat.label}</dt>
+          <dt>{stat.label}</dt>
           <dd>
             <Digits value={stat.value} />
           </dd>

@@ -37,7 +37,8 @@ Student registration numbers in `supervisedProjects.ts` are removed before anyth
 
 - **Next.js 16, React 19, TypeScript**, static pages in `app/[locale]/`. `next-intl` handles languages; Pashto, Dari and Urdu are right to left.
 - **Plain CSS** in `src/styles/`: `globals.css` (colours, type, header, footer), `story.css` (home), `pages.css` (other pages). Tailwind is there for a few small utilities.
-- **three.js** draws the character, only on the home page and only when the device can. `src/three/StoryAvatar.tsx` mounts it and `src/three/avatar/` animates it.
+- **three.js** draws the character and the world around him on the home page, only when the device has a graphics card to do it with. `src/three/StoryAvatar.tsx` and `src/three/avatar/` are him; `src/three/StoryWorld.tsx` and `src/three/world/` are the scenery, built in code from cut card, with one file per stop in `world/stops/`. Everyone else gets posed stills and line drawings. Add `?3d=1` to the address to insist on 3D, or `?poster=1` to see the page without it.
+- **The head scan** on the Research page (`src/components/page/HeadScan.tsx`, shapes in `src/lib/headscan.ts`, 3D in `src/three/scan/`) shows how a model can learn from one label per scan. The head and the weights are made up, and it says so on the page.
 - **The simulation** on the Research page (`src/components/page/ConfidenceSimulation.tsx`, logic in `src/lib/confidence.ts`) uses made-up scans to show how a model can pass uncertain cases to a radiologist. It says so on the page.
 - **The story** is explained in [`docs/STORY.md`](docs/STORY.md): chapters, design rules, how he moves.
 

@@ -40,7 +40,7 @@ export function orangeTree(materials: PaperMaterials) {
 
 /** Where fruit hangs on the crown: angle around the trunk, distance out, height. */
 export const FRUIT: [number, number, number][] = [
-  [0.1, 0.3, 1.2], [0.75, 0.34, 0.98], [1.35, 0.26, 1.32], [2.0, 0.38, 1.1], [2.7, 0.3, 0.92], [-0.6, 0.33, 1.06],
+  [0.1, 0.3, 1.2], [1.02, 0.34, 0.98], [1.35, 0.26, 1.32], [2.0, 0.38, 1.1], [2.48, 0.32, 0.92], [-0.6, 0.33, 1.06],
 ];
 
 export function fruitAt([angle, out, height]: [number, number, number], scale = 1): [number, number, number] {

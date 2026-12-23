@@ -69,7 +69,7 @@ function Stat({
   return (
     <div className="chapter-stat">
       <CountUp value={value} duration={duration} />
-      <span className="chapter-stat-caption" dir="auto">
+      <span className="chapter-stat-caption">
         {caption}
       </span>
       {meter ? (
@@ -142,10 +142,10 @@ export default async function HomePage({
       />
       <div className="chapter-body">
         <div className="chapter-card">
-          <p className="chapter-eyebrow" dir="auto">
+          <p className="chapter-eyebrow">
             {t(`${id}.eyebrow`)}
           </p>
-          <h2 id={`${id}-title`} className="chapter-title" dir="auto">
+          <h2 id={`${id}-title`} className="chapter-title">
             <Words text={t(`${id}.title`)} />
           </h2>
           {children}
@@ -174,13 +174,13 @@ export default async function HomePage({
           'intro',
           <>
             <Rise order={0}>
-              <p className="chapter-text" dir="auto">
+              <p className="chapter-text">
                 {t('intro.text')}
               </p>
             </Rise>
             <Rise order={1}>
               <div className="shortcuts">
-                <span className="chapter-stat-caption" dir="auto">
+                <span className="chapter-stat-caption">
                   {t('intro.hurry')}
                 </span>
                 <a className="chip" href={profile.academicCvPath} download>
@@ -202,7 +202,7 @@ export default async function HomePage({
           'roots',
           <>
             <Rise order={0}>
-              <p className="chapter-text" dir="auto">
+              <p className="chapter-text">
                 {t('roots.text')}
               </p>
             </Rise>
@@ -216,12 +216,12 @@ export default async function HomePage({
           'border',
           <>
             <Rise order={0}>
-              <p className="chapter-text" dir="auto">
+              <p className="chapter-text">
                 {t('border.text')}
               </p>
             </Rise>
             <Rise order={1}>
-              <p className="chapter-text chapter-text-extra" dir="auto">
+              <p className="chapter-text chapter-text-extra">
                 {t('border.extra')}
               </p>
             </Rise>
@@ -235,7 +235,7 @@ export default async function HomePage({
           'paper',
           <>
             <Rise order={0}>
-              <p className="chapter-text" dir="auto">
+              <p className="chapter-text">
                 {t('paper.text')}
               </p>
             </Rise>
@@ -262,7 +262,7 @@ export default async function HomePage({
           'question',
           <>
             <Rise order={0}>
-              <p className="chapter-text" dir="auto">
+              <p className="chapter-text">
                 {t('question.text')}
               </p>
             </Rise>
@@ -290,7 +290,7 @@ export default async function HomePage({
           'teaching',
           <>
             <Rise order={0}>
-              <p className="chapter-text" dir="auto">
+              <p className="chapter-text">
                 {t('teaching.text')}
               </p>
             </Rise>
@@ -315,7 +315,7 @@ export default async function HomePage({
                 {builds.map((item, i) => (
                   <li key={item.key}>
                     <span className="mono">{String(i + 1).padStart(2, '0')}</span>
-                    <h3 dir="auto">
+                    <h3>
                       {item.href ? (
                         <a className="card-link" href={item.href} target="_blank" rel="noopener noreferrer">
                           {t(`building.items.${item.key}.title`)}
@@ -325,7 +325,7 @@ export default async function HomePage({
                         t(`building.items.${item.key}.title`)
                       )}
                     </h3>
-                    <p dir="auto">{t(`building.items.${item.key}.text`)}</p>
+                    <p>{t(`building.items.${item.key}.text`)}</p>
                   </li>
                 ))}
               </ul>
@@ -347,7 +347,7 @@ export default async function HomePage({
           'next',
           <>
             <Rise order={0}>
-              <p className="chapter-text" dir="auto">
+              <p className="chapter-text">
                 {t('next.text')}
               </p>
             </Rise>
