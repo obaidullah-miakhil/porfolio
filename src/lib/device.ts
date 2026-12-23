@@ -28,9 +28,8 @@ export function shouldSkipStoryAvatar(): boolean {
   return !isWebGLAvailable();
 }
 
-/** Phones and low-memory machines start without the shadow map. */
+/** Low-memory machines start without the shadow map and at a lower resolution. */
 export function isModestDevice(): boolean {
   const nav = navigator as DeviceNavigator;
-  if (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 3) return true;
-  return window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  return typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 3;
 }

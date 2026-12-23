@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Face } from './face';
-import { GESTURES, PoseLibrary, type Beat, type Gesture, type Look, type PoseName } from './gestures';
+import { GESTURES, PoseLibrary, WHEN_CARD_BELOW, type Beat, type Gesture, type Look, type PoseName } from './gestures';
 import { Locomotion } from './locomotion';
 import {
   AXIS_X,
@@ -30,6 +30,8 @@ export interface RigInput {
   gesture: Gesture;
   /** Direction of the pointer from his eyes, radians, or null when there is none. */
   pointer: { yaw: number; pitch: number } | null;
+  /** The chapter card is under him rather than at his side. */
+  cardBelow: boolean;
 }
 
 /** Softer, looser springs further down the arm make the hand arrive last. */
@@ -152,7 +154,7 @@ export class AvatarRig {
     const beat = this.current();
     const active = !walking && this.beatTime >= 0;
     const pose: PoseName = active
-      ? beat.pose
+      ? ((input.cardBelow && WHEN_CARD_BELOW[beat.pose]) || beat.pose)
       : loco.moving < 0.4
         ? 'relaxed'
         : loco.run > 0.4
@@ -177,7 +179,7 @@ export class AvatarRig {
     this.poseWeight.talk.step(active && beat.talk ? 1 : 0, dt);
     this.laptop = clamp(this.laptopSpring.step(this.gesture === 'laptop' && !walking ? 1 : 0, dt), 0, 1.04);
 
-    this.simulateGaze(dt, beat, active, input.pointer);
+    this.simulateGaze(dt, beat, active, input);
 
     this.face.update(this.time, dt, {
       smile: active ? (beat.smile ?? 0.25) : 0.28 + loco.run * 0.25,
@@ -196,7 +198,7 @@ export class AvatarRig {
     if (this.beats[index].nod && delay === 0) this.nod.velocity += 1.5;
   }
 
-  private simulateGaze(dt: number, beat: Beat, active: boolean, pointer: RigInput['pointer']) {
+  private simulateGaze(dt: number, beat: Beat, active: boolean, { pointer, cardBelow }: RigInput) {
     const loco = this.locomotion;
     const heading = loco.heading;
     let look: Look = active ? beat.look : 'viewer';
@@ -209,7 +211,7 @@ export class AvatarRig {
     // Directions in the scene: 0 faces the visitor, positive towards the card
     let yaw = 0;
     let pitch = 0.07;
-    if (look === 'card') [yaw, pitch] = [0.98, 0.04];
+    if (look === 'card') [yaw, pitch] = cardBelow ? [0.5, 0.46] : [0.98, 0.04];
     else if (look === 'up') [yaw, pitch] = [0.62, -0.34];
     else if (look === 'hands') [yaw, pitch] = [heading + (beat.pose === 'watch' ? 0.3 : 0.06), 0.56];
     else if (look === 'ahead') [yaw, pitch] = [heading, 0.02];

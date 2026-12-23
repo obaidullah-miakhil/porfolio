@@ -78,7 +78,7 @@
 
 /* ---- The walk ---- */
 html.story-js .story {
-  height: var(--story-height, 975svh);
+  height: var(--story-height, 1080svh);
 }
 
 html.story-js .story-sticky {
@@ -250,6 +250,33 @@ html.story-js .scene {
 .scene .sun {
   fill: var(--accent);
   stroke: none;
+}
+
+/* Three things in the scenery happen once, when he gets there */
+.scene .boom {
+  transform-origin: -103px -82px;
+  transition: transform 1400ms cubic-bezier(0.3, 0, 0.15, 1) 100ms;
+}
+
+html.story-js .chapter:not([data-shown]) .boom {
+  transform: rotate(56deg);
+}
+
+.scene .arc {
+  stroke-dasharray: 80 300;
+  transition: stroke-dashoffset 1400ms var(--ease-out) 300ms;
+}
+
+html.story-js .chapter:not([data-shown]) .arc {
+  stroke-dashoffset: 81;
+}
+
+.scene .sun {
+  transition: transform 1800ms var(--ease-out);
+}
+
+html.story-js .chapter:not([data-shown]) .sun {
+  transform: translateY(150px);
 }
 
 /* ---- Him ---- */

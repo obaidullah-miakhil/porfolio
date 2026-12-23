@@ -25,8 +25,10 @@ export type PoseName =
   | 'tie'
   | 'point'
   | 'pointNear'
+  | 'pointDown'
   | 'offerIn'
   | 'offerOut'
+  | 'offerDown'
   | 'talkBoth'
   | 'talkLeft'
   | 'talkRight'
@@ -139,6 +141,12 @@ export const GESTURES: Record<Gesture, { beats: Beat[]; loop: number }> = {
       { pose: 'offerOut', seconds: 2, look: 'card', smile: 0.45, lean: 0.7, turn: 0.2 },
     ],
   },
+};
+
+/** On portrait screens the card is below him, so he gestures down to it. */
+export const WHEN_CARD_BELOW: Partial<Record<PoseName, PoseName>> = {
+  point: 'pointDown',
+  offerOut: 'offerDown',
 };
 
 const FINGERS = ['Index', 'Middle', 'Ring', 'Pinky'] as const;
@@ -257,6 +265,12 @@ export class PoseLibrary {
     );
 
     this.add(
+      'pointDown',
+      { upper: [0.52, -0.82, 0.36], fore: [0.42, -0.68, 0.62], palm: [-0.3, -0.5, -0.8], hand: [0.34, -0.84, 0.46], fingers: [0, 0.82, 0.9, 0.95], thumb: 0.75 },
+      relaxed
+    );
+
+    this.add(
       'offerIn',
       { upper: [0.16, -0.94, 0.34], fore: [-0.2, 0.3, 0.95], palm: [-0.2, 0.9, -0.35], fingers: [0.15, 0.2, 0.26, 0.32], thumb: 0.3 },
       relaxed
@@ -264,6 +278,12 @@ export class PoseLibrary {
     this.add(
       'offerOut',
       { upper: [0.56, -0.78, 0.36], fore: [0.86, 0.14, 0.5], palm: [0.05, 0.95, 0.35], hand: [0.95, 0.04, 0.42], fingers: open, thumb: 0.05 },
+      relaxed
+    );
+
+    this.add(
+      'offerDown',
+      { upper: [0.5, -0.85, 0.24], fore: [0.68, -0.44, 0.6], palm: [0.1, 0.5, 0.85], hand: [0.62, -0.62, 0.5], fingers: open, thumb: 0.05 },
       relaxed
     );
 

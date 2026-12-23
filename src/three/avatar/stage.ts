@@ -20,6 +20,8 @@ export interface StageInput {
   gesture: Gesture;
   /** Pointer offset from his head in pixels, or null when there is none. */
   pointer: { x: number; y: number } | null;
+  /** The chapter card is under him rather than at his side. */
+  cardBelow?: boolean;
 }
 
 export interface StageOptions {
@@ -221,6 +223,7 @@ export class AvatarStage {
         yaw: Math.atan((input.pointer.x * this.direction) / (this.pixelsPerMetre * 2.4)),
         pitch: Math.atan(input.pointer.y / (this.pixelsPerMetre * 3.2)),
       },
+      cardBelow: input.cardBelow ?? false,
     });
     this.body.rotation.y = rig.locomotion.heading;
 
@@ -234,6 +237,30 @@ export class AvatarStage {
     }
 
     this.laptop.update(rig, this.body, dt);
+  }
+
+  /** Run a gesture up to a moment without drawing it. */
+  prepare(gesture: Gesture, seconds: number, cardBelow = false) {
+    for (let t = 0; t < seconds; t += 1 / 60) {
+      this.update(1 / 60, { travelPx: 0, gesture, pointer: null, cardBelow });
+    }
+  }
+
+  /** Compile shaders off the main thread where the browser can, so his arrival doesn't stutter. */
+  compile() {
+    return this.renderer.compileAsync(this.scene, this.camera);
+  }
+
+  /** Last resort on slow devices: give up the shadow map. */
+  simplify() {
+    if (!this.renderer.shadowMap.enabled) return;
+    this.renderer.shadowMap.enabled = false;
+    this.scene.traverse((child) => {
+      child.castShadow = false;
+      child.receiveShadow = false;
+      const mesh = child as THREE.Mesh;
+      if (mesh.isMesh) (mesh.material as THREE.Material).needsUpdate = true;
+    });
   }
 
   render() {

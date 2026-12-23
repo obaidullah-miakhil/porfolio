@@ -17,17 +17,6 @@ import sharp from 'sharp';
 const root = path.resolve(import.meta.dirname, '../..');
 const at = (...parts) => path.join(root, ...parts);
 
-/** Seconds into each gesture that make a good still. */
-const STILLS = {
-  greet: 1.25,
-  remember: 2,
-  proud: 5,
-  point: 2,
-  present: 2.4,
-  explain: 1.2,
-  laptop: 4.9,
-  farewell: 2,
-};
 const WIDTH = 756;
 const HEIGHT = 900;
 
@@ -66,13 +55,11 @@ const browser = await chromium.launch({
 
 const decode = (url) => Buffer.from(url.split(',')[1], 'base64');
 
-async function renderStill(gesture, seconds) {
+async function openStudio() {
   const page = await browser.newPage();
   await page.goto(origin);
   await page.waitForFunction('window.ready', null, { timeout: 90_000 });
-  const url = await page.evaluate((args) => window.renderStill(...args), [gesture, seconds, WIDTH, HEIGHT]);
-  await page.close();
-  return decode(url);
+  return page;
 }
 
 fs.mkdirSync(at('public/images/avatar'), { recursive: true });
@@ -80,15 +67,18 @@ fs.mkdirSync(at('public/og'), { recursive: true });
 fs.mkdirSync(at('public/icons'), { recursive: true });
 
 const stills = {};
-const queue = Object.entries(STILLS);
+const studios = await Promise.all([openStudio(), openStudio(), openStudio()]);
+const queue = await studios[0].evaluate('window.gestures');
 await Promise.all(
-  Array.from({ length: 3 }, async () => {
-    for (let job = queue.shift(); job; job = queue.shift()) {
-      stills[job[0]] = await renderStill(...job);
-      await sharp(stills[job[0]])
+  studios.map(async (page) => {
+    for (let gesture = queue.shift(); gesture; gesture = queue.shift()) {
+      const url = await page.evaluate((args) => window.renderStill(...args), [gesture, WIDTH, HEIGHT]);
+      stills[gesture] = decode(url);
+      await sharp(stills[gesture])
         .webp({ quality: 82, alphaQuality: 90 })
-        .toFile(at(`public/images/avatar/${job[0]}.webp`));
+        .toFile(at(`public/images/avatar/${gesture}.webp`));
     }
+    await page.close();
   })
 );
 

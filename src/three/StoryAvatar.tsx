@@ -3,14 +3,18 @@
 import React, { useEffect, useRef } from 'react';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { storyState } from '@/components/story/storyState';
+import { STILL_SECONDS } from '@/components/story/stills';
+import { storyState, type StoryChapterMeta } from '@/components/story/storyState';
 import { isModestDevice } from '@/lib/device';
 import { AvatarStage } from './avatar/stage';
 import { AvatarRig } from './avatar/rig';
-import type { Gesture } from './avatar/gestures';
 
-/** Render scales to step down through when frames take too long. */
-const SCALES = [1.75, 1.4, 1.1, 0.85];
+/** Most pixels to draw per frame; steps down when frames take too long. */
+const PIXEL_BUDGETS = [1_700_000, 1_100_000, 700_000, 420_000];
+const MAX_PIXEL_RATIO = 2.5;
+/** While the visitor lingers, he invites them on for a moment every so often. */
+const BECKON_EVERY = 13;
+const BECKON_FOR = 2.7;
 const SLOW_FRAME = 1 / 38;
 
 /**
@@ -24,7 +28,7 @@ export default function StoryAvatar({
   onFail,
 }: {
   modelUrl: string;
-  gestures: Gesture[];
+  gestures: StoryChapterMeta['gesture'][];
   onReady: () => void;
   onFail: () => void;
 }) {
@@ -50,14 +54,19 @@ export default function StoryAvatar({
     let box = wrap.getBoundingClientRect();
 
     const modest = isModestDevice();
-    let scale = modest ? 1 : 0;
+    let budget = modest ? 2 : 0;
+    let cardBelow = false;
+    let idleTime = 0;
     let slow = 0;
     let measured = 0;
 
     const resize = () => {
       box = wrap.getBoundingClientRect();
       if (!stage || box.width === 0) return;
-      stage.resize(box.width, box.height, Math.min(window.devicePixelRatio || 1, SCALES[scale]));
+      // He stands mid-screen when the card is below him, to one side when it's beside him
+      cardBelow = Math.abs(box.left + box.width / 2 - window.innerWidth / 2) < window.innerWidth * 0.1;
+      const fits = Math.sqrt(PIXEL_BUDGETS[budget] / (box.width * box.height));
+      stage.resize(box.width, box.height, Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO, fits));
     };
 
     /** Trade sharpness for smoothness when the device can't keep up. */
@@ -66,9 +75,13 @@ export default function StoryAvatar({
       measured += 1;
       if (dt > SLOW_FRAME) slow += 1;
       if (measured < 45) return;
-      if (slow > 22 && scale < SCALES.length - 1) {
-        scale += 1;
-        resize();
+      if (slow > 22) {
+        if (budget < PIXEL_BUDGETS.length - 1) {
+          budget += 1;
+          resize();
+        } else {
+          stage?.simplify();
+        }
       }
       measured = 0;
       slow = 0;
@@ -87,11 +100,11 @@ export default function StoryAvatar({
       const travelPx = (position - lastPosition) * window.innerWidth;
       lastPosition = position;
       const stop = Math.min(gestures.length - 1, Math.max(0, Math.round(position)));
-      stage.update(dt, {
-        travelPx,
-        gesture: idle && stop < gestures.length - 1 && stop > 0 ? 'beckon' : gestures[stop],
-        pointer,
-      });
+      const gesture = gestures[stop];
+      idleTime = idle ? idleTime + dt : 0;
+      const beckon =
+        idle && gesture !== 'laptop' && stop > 0 && stop < gestures.length - 1 && idleTime % BECKON_EVERY < BECKON_FOR;
+      stage.update(dt, { travelPx, gesture: beckon ? 'beckon' : gesture, pointer, cardBelow });
       stage.render();
     };
 
@@ -126,7 +139,7 @@ export default function StoryAvatar({
     loader.setMeshoptDecoder(MeshoptDecoder);
     loader
       .loadAsync(modelUrl)
-      .then((gltf) => {
+      .then(async (gltf) => {
         if (disposed) return;
         if (!AvatarRig.supports(gltf.scene)) throw new Error('Unsupported skeleton');
         stage = new AvatarStage({
@@ -137,7 +150,11 @@ export default function StoryAvatar({
         });
         stageRef.current = stage;
         resize();
-        stage.update(1 / 60, { travelPx: 0, gesture: gestures[0], pointer: null });
+        await stage.compile();
+        if (disposed) return;
+        // Pick up exactly where the still left off
+        const first = gestures[Math.min(gestures.length - 1, Math.max(0, storyState.active))];
+        stage.prepare(first, STILL_SECONDS[first], cardBelow);
         stage.render();
         setRunning();
         callbacks.current.onReady();

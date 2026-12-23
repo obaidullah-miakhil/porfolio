@@ -36,7 +36,8 @@
 }
 
 @theme {
-  --font-sans: var(--font-bricolage), var(--font-vazirmatn), system-ui, sans-serif;
+  /* Vazirmatn joins in only on right-to-left pages, so English ones never download it */
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
 }
 
 @layer base {
@@ -306,7 +307,6 @@
   align-items: center;
   gap: 4px;
   min-height: 44px;
-  font-family: var(--font-vazirmatn), var(--font-bricolage), sans-serif;
 }
 
 .locale-switcher:hover span {

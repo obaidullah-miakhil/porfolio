@@ -84,8 +84,13 @@ const SCENES: Record<string, React.ReactNode> = {
   border: (
     <>
       <path className="wash" d="M-112-88h18V0h-18Z" />
-      <path className="wash" d="M-106-84L-44-196l8 4.5L-94-78Z" />
-      <path className="spot" d="M-99.4-96L-90-113l8 4.6-9.3 17ZM-80.5-130L-71-147l8 4.5-9.5 17ZM-61.5-164.3L-52-181.500l8 4.5-9.5 17Z" />
+      <g className="boom">
+        <path className="wash" d="M-106-84L-44-196l8 4.5L-94-78Z" />
+        <path
+          className="spot"
+          d="M-99.4-96L-90-113l8 4.6-9.3 17ZM-80.5-130L-71-147l8 4.5-9.5 17ZM-61.5-164.3L-52-181.5l8 4.5-9.5 17Z"
+        />
+      </g>
       <circle className="wash" cx="-103" cy="-82" r="5" />
       <path className="wash" d="M-168-150h42V0h-42Z" />
       <path d="M-174-150h54M-160-136h26v44h-26ZM-147-136v44" />
@@ -168,7 +173,12 @@ const SCENES: Record<string, React.ReactNode> = {
   // Morning
   next: (
     <>
-      <circle className="sun" cx="0" cy="-116" r="84" />
+      <clipPath id="horizon">
+        <path d="M-170-212H170V0H-170Z" />
+      </clipPath>
+      <g clipPath="url(#horizon)">
+        <circle className="sun" cx="0" cy="-116" r="84" />
+      </g>
       <Tuft x={-96} s={1.2} />
       <Tuft x={-70} s={0.8} />
       <Tuft x={88} s={1.1} />

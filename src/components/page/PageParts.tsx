@@ -2,7 +2,6 @@ import React from 'react';
 import { Scene } from '@/components/story/Scenery';
 import { stillFor } from '@/components/story/stills';
 import { Words } from '@/components/story/Words';
-import type { Gesture } from '@/three/avatar/gestures';
 
 /**
  * Shared building blocks for the inner pages, matching the home story: a
@@ -21,7 +20,7 @@ export function PageHero({
   title: string;
   lead?: string;
   actions?: React.ReactNode;
-  figure: { gesture: Gesture; scene: string };
+  figure: { gesture: Parameters<typeof stillFor>[0]; scene: string };
 }) {
   return (
     <header className="page-hero">

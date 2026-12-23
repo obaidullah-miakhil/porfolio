@@ -2,7 +2,7 @@ import type { Gesture } from '@/three/avatar/gestures';
 
 export interface StoryChapterMeta {
   id: string;
-  gesture: Gesture;
+  gesture: Exclude<Gesture, 'beckon'>;
   /** Short label for the chapter rail, e.g. "Hello". */
   label: string;
 }

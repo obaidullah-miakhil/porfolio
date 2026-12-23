@@ -1,8 +1,8 @@
 // Runs in the browser: renders one still of the avatar with the site's own code.
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { STILL_SECONDS } from '@/components/story/stills';
 import { AvatarStage } from '@/three/avatar/stage';
-import type { Gesture } from '@/three/avatar/gestures';
 
 async function start() {
   const loader = new GLTFLoader();
@@ -12,11 +12,10 @@ async function start() {
   const stage = new AvatarStage({ canvas, model: scene, direction: 1 });
 
   Object.assign(window, {
-    renderStill(gesture: Gesture, seconds: number, width: number, height: number) {
+    gestures: Object.keys(STILL_SECONDS),
+    renderStill(gesture: keyof typeof STILL_SECONDS, width: number, height: number) {
       stage.resize(width, height, 1);
-      for (let t = 0; t < seconds; t += 1 / 60) {
-        stage.update(1 / 60, { travelPx: 0, gesture, pointer: null });
-      }
+      stage.prepare(gesture, STILL_SECONDS[gesture]);
       stage.render();
       const copy = document.createElement('canvas');
       copy.width = width;

@@ -6,13 +6,13 @@ import { StoryCharacter } from './StoryCharacter';
 import { setActiveChapter, storyState, type StoryChapterMeta } from './storyState';
 
 /** Scroll distance per chapter, in stage heights. */
-const SCROLL_PER_CHAPTER = 1.25;
+const SCROLL_PER_CHAPTER = 1.4;
 /** Share of each chapter's scroll spent standing still before walking on. */
-const DWELL = 0.4;
+const DWELL = 0.36;
 /** How close to a stop (in chapters) counts as "arrived". */
 const ARRIVE = 0.16;
 /** A chapter's text rises in at this distance, and resets once out of sight. */
-const REVEAL = 0.36;
+const REVEAL = 0.5;
 const FORGET = 0.98;
 /** Seconds standing still at a stop before the scroll cue comes back. */
 const CUE_IDLE = 6;
@@ -90,29 +90,33 @@ export function StoryStage({
     let lastRaw = -1;
     let cueVisible = false;
     let size = '';
+    // Where a jump in progress will end, so quick key presses add up
+    let goal = { index: 0, until: 0 };
 
     storyState.direction = document.documentElement.dir === 'rtl' ? -1 : 1;
 
-    // Shrink a card (CSS zoom) when its content is taller than the space it has
+    // Shrink cards (CSS zoom) whose content is taller than the space they have.
+    // Shrinking also lets lines run longer, so search for the largest size that
+    // fits; all cards step together to keep it to a handful of layouts.
     const fitCards = () => {
-      for (const panel of panels) {
+      const cards = panels.flatMap((panel) => {
         const body = panel.querySelector<HTMLElement>('.chapter-body');
         const card = panel.querySelector<HTMLElement>('.chapter-card');
-        if (!body || !card) continue;
-        card.style.removeProperty('zoom');
-        const available = body.clientHeight;
-        if (available === 0 || card.offsetHeight <= available) continue;
-        // Shrinking also lets lines run longer, so search for the largest size that fits
-        let low = MIN_CARD_SCALE;
-        let high = 1;
-        for (let i = 0; i < 6; i++) {
-          const scale = (low + high) / 2;
-          card.style.setProperty('zoom', String(scale));
-          if (card.getBoundingClientRect().height <= available) low = scale;
-          else high = scale;
-        }
-        card.style.setProperty('zoom', low.toFixed(3));
+        return body && card ? [{ body, card, low: MIN_CARD_SCALE, high: 1, room: 0 }] : [];
+      });
+      cards.forEach(({ card }) => card.style.removeProperty('zoom'));
+      cards.forEach((c) => (c.room = c.body.clientHeight));
+      const tall = cards.filter((c) => c.room > 0 && c.card.offsetHeight > c.room);
+      for (let i = 0; i < 6 && tall.length > 0; i++) {
+        tall.forEach((c) => c.card.style.setProperty('zoom', String((c.low + c.high) / 2)));
+        const heights = tall.map((c) => c.card.getBoundingClientRect().height);
+        tall.forEach((c, k) => {
+          const middle = (c.low + c.high) / 2;
+          if (heights[k] <= c.room) c.low = middle;
+          else c.high = middle;
+        });
       }
+      tall.forEach((c) => c.card.style.setProperty('zoom', c.low.toFixed(3)));
     };
 
     const measure = (force = false) => {
@@ -189,6 +193,7 @@ export function StoryStage({
 
     gotoRef.current = (index, smooth = true) => {
       const clamped = Math.min(last, Math.max(0, index));
+      goal = { index: clamped, until: performance.now() + (smooth ? 900 : 0) };
       window.scrollTo({
         top: top + clamped * distance + (clamped < last ? distance * 0.02 : 0),
         behavior: smooth ? 'smooth' : 'auto',
@@ -228,12 +233,13 @@ export function StoryStage({
       const back = storyState.direction === 1 ? 'ArrowLeft' : 'ArrowRight';
       const raw = (window.scrollY - top) / distance;
       if (raw < -0.2 || raw > last + 0.6) return;
+      const jumping = performance.now() < goal.until;
       if (e.key === forward) {
         e.preventDefault();
-        gotoRef.current(Math.floor(raw + 0.05) + 1);
+        gotoRef.current((jumping ? goal.index : Math.floor(raw + 0.05)) + 1);
       } else if (e.key === back) {
         e.preventDefault();
-        gotoRef.current(Math.ceil(raw - 0.5) - 1);
+        gotoRef.current((jumping ? goal.index : Math.ceil(raw - 0.5)) - 1);
       }
     };
 
@@ -297,10 +303,12 @@ export function StoryStage({
               key={chapter.id}
               type="button"
               dir="auto"
+              // On phones the visible label collapses to a dot
+              aria-label={`${String(i + 1).padStart(2, '0')} ${chapter.label}`}
               aria-current={current === i ? 'step' : undefined}
               onClick={() => gotoRef.current(i)}
             >
-              <span>{String(i + 1).padStart(2, '0')}</span>
+              <span>{String(i + 1).padStart(2, '0')}</span>{' '}
               <b>{chapter.label}</b>
             </button>
           ))}
