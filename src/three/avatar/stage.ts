@@ -1,18 +1,12 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { CAMERA_FOV, CAMERA_Y, CAMERA_Z, FLOOR_AT, VIEW_METRES } from './frame';
+import { daylight, newDaylight } from '../daylight';
 import { AvatarRig } from './rig';
 import type { Gesture } from './gestures';
 import { createLaptop } from './props';
 import { clamp, SIDES } from './skeleton';
 
-/** The floor sits this far down the canvas; keep in step with --ground-y in globals.css. */
-export const FLOOR_AT = 0.84;
-/** Canvas height in metres at the character's depth. */
-export const VIEW_METRES = 2.62;
-
-const CAMERA_FOV = 24;
-const CAMERA_Z = VIEW_METRES / 2 / Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2));
-const CAMERA_Y = VIEW_METRES * (FLOOR_AT - 0.5);
 
 export interface StageInput {
   /** Pixels the ground moved since the last frame, positive when he walks forward. */
@@ -20,6 +14,8 @@ export interface StageInput {
   gesture: Gesture;
   /** Pointer offset from his head in pixels, or null when there is none. */
   pointer: { x: number; y: number } | null;
+  /** Something beside him worth a look, in metres from his feet. */
+  notice?: { x: number; y: number } | null;
   /** The chapter card is under him rather than at his side. */
   cardBelow?: boolean;
 }
@@ -47,6 +43,8 @@ export class AvatarStage {
   private pixelsPerMetre = 300;
   private disposables: { dispose(): void }[] = [];
   private readonly direction: 1 | -1;
+  private readonly day = newDaylight();
+  private sun!: Record<'key' | 'fill' | 'rim', THREE.DirectionalLight>;
 
   constructor({ canvas, model, direction, light = false }: StageOptions) {
     this.direction = direction;
@@ -59,7 +57,7 @@ export class AvatarStage {
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.02;
     this.renderer.shadowMap.enabled = !light;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
     // The projection keeps verticals straight: the camera looks level, at waist height
     this.camera.position.set(0, CAMERA_Y, CAMERA_Z);
@@ -88,7 +86,6 @@ export class AvatarStage {
     const side = this.direction;
     // Key: a warm window, high on the side he faces
     const key = new THREE.DirectionalLight('#FFF0DE', 2.05);
-    key.position.set(1.7 * side, 4.4, 3);
     key.target.position.set(0, 0.9, 0);
     if (!light) {
       key.castShadow = true;
@@ -110,8 +107,23 @@ export class AvatarStage {
     const rim = new THREE.DirectionalLight('#FF8A4A', 2.6);
     rim.position.set(-2.4 * side, 2.6, -2.8);
     const rim2 = new THREE.DirectionalLight('#FFE3CF', 1.1);
+    this.sun = { key, fill, rim };
+    this.setDaylight(0);
     rim2.position.set(2.8 * side, 2.2, -2.2);
     this.scene.add(key, key.target, fill, rim, rim2);
+  }
+
+  /** Moves the light along with the story; `t` runs 0 … 1 along the walk. */
+  setDaylight(t: number) {
+    const { from, warm, behind } = daylight(t, this.day);
+    const { key, fill, rim } = this.sun;
+    key.position.set(from.x * this.direction, from.y, from.z).setLength(5.6).add(key.target.position);
+    key.color.setRGB(1, 0.89 - warm * 0.08, 0.76 - warm * 0.2);
+    key.intensity = 2.05 + behind * 0.9;
+    // At sunrise the sky in front of him has to light his face
+    fill.intensity = 0.6 + behind * 1.7;
+    fill.position.set((-3 + behind * 4.2) * this.direction, 1.6 + behind, 2.4 + behind);
+    rim.intensity = 2.6 + behind * 2;
   }
 
   private buildFloor(light: boolean) {
@@ -224,6 +236,10 @@ export class AvatarStage {
         yaw: Math.atan((input.pointer.x * this.direction) / (this.pixelsPerMetre * 2.4)),
         pitch: Math.atan(input.pointer.y / (this.pixelsPerMetre * 3.2)),
       },
+      // Things beside him stand a little behind; he turns as if they were level with him
+      notice: input.notice
+        ? { yaw: Math.atan2(input.notice.x, 0.55), pitch: Math.atan2(1.6 - input.notice.y, Math.hypot(input.notice.x, 1)) }
+        : null,
       cardBelow: input.cardBelow ?? false,
     });
     this.body.rotation.y = rig.locomotion.heading;

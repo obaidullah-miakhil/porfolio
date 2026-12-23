@@ -14,7 +14,16 @@ const StoryAvatar = dynamic(() => import('@/three/StoryAvatar'), { ssr: false })
  * The walking 3D character. A still in the same pose and framing shows until
  * the model has loaded; if it can't, stills carry the whole story.
  */
-export function StoryCharacter({ chapters, enabled }: { chapters: StoryChapterMeta[]; enabled: boolean }) {
+export function StoryCharacter({
+  chapters,
+  enabled,
+  onLive,
+}: {
+  chapters: StoryChapterMeta[];
+  enabled: boolean;
+  /** Whether he is on screen in 3D, so his world may follow. */
+  onLive: (live: boolean) => void;
+}) {
   const [mode, setMode] = useState<'loading' | '3d' | 'stills'>('loading');
   const [canRender, setCanRender] = useState(false);
   const [chapter, setChapter] = useState(0);
@@ -32,11 +41,12 @@ export function StoryCharacter({ chapters, enabled }: { chapters: StoryChapterMe
   }, [enabled]);
 
   useEffect(() => {
+    onLive(mode === '3d');
     if (mode === '3d') return;
     return onActiveChapter((active) => {
       if (active >= 0) setChapter(active);
     });
-  }, [mode]);
+  }, [mode, onLive]);
 
   return (
     <>

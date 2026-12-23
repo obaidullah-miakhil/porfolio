@@ -204,6 +204,38 @@ html.story-js .story-ticks {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8'%3E%3Cpath d='M0.5 0v8' stroke='%23141413'/%3E%3C/svg%3E") repeat-x;
 }
 
+/* The same scenery in 3D, once it has loaded; it has the size and place of his canvas */
+.story-world {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--header-h) + 6px);
+  height: var(--stage-h);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.story-world canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[data-world] .story-world {
+  opacity: 1;
+}
+
+[data-world] :is(.scene, .ridge) {
+  visibility: hidden;
+}
+
+[data-world] .scene * {
+  animation: none !important;
+}
+
+[data-world][data-over-prop] {
+  cursor: pointer;
+}
+
 /* The part of the timeline he has walked */
 html.story-js .story-walked {
   display: block;

@@ -30,6 +30,8 @@ export interface RigInput {
   gesture: Gesture;
   /** Direction of the pointer from his eyes, radians, or null when there is none. */
   pointer: { yaw: number; pitch: number } | null;
+  /** Direction of something beside him worth a look. */
+  notice: { yaw: number; pitch: number } | null;
   /** The chapter card is under him rather than at his side. */
   cardBelow: boolean;
 }
@@ -198,7 +200,7 @@ export class AvatarRig {
     if (this.beats[index].nod && delay === 0) this.nod.velocity += 1.5;
   }
 
-  private simulateGaze(dt: number, beat: Beat, active: boolean, { pointer, cardBelow }: RigInput) {
+  private simulateGaze(dt: number, beat: Beat, active: boolean, { pointer, notice, cardBelow }: RigInput) {
     const loco = this.locomotion;
     const heading = loco.heading;
     let look: Look = active ? beat.look : 'viewer';
@@ -216,8 +218,11 @@ export class AvatarRig {
     else if (look === 'hands') [yaw, pitch] = [heading + (beat.pose === 'watch' ? 0.3 : 0.06), 0.56];
     else if (look === 'ahead') [yaw, pitch] = [heading, 0.02];
 
+    const noticed = notice !== null && loco.moving < 0.4;
+    if (noticed) [yaw, pitch] = [clamp(notice.yaw, -1.1, 1.1), clamp(notice.pitch, -0.4, 0.6)];
+
     // When he looks at the visitor, his eyes follow the pointer
-    const follow = this.pointerPull.step(look === 'viewer' && pointer ? 1 : 0, dt);
+    const follow = this.pointerPull.step(look === 'viewer' && pointer && !noticed ? 1 : 0, dt);
     if (pointer) {
       yaw += clamp(pointer.yaw, -0.75, 0.95) * follow;
       pitch += clamp(pointer.pitch, -0.3, 0.42) * follow;

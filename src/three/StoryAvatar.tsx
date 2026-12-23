@@ -108,8 +108,10 @@ export default function StoryAvatar({
       idleTime = idle ? idleTime + dt : 0;
       const beckon =
         idle && gesture !== 'laptop' && stop > 0 && stop < gestures.length - 1 && idleTime % BECKON_EVERY < BECKON_FOR;
-      resting = idle && !beckon && now - pointerMoved > 2500;
-      stage.update(dt, { travelPx, gesture: beckon ? 'beckon' : gesture, pointer, cardBelow });
+      const notice = storyState.notice && storyState.notice.until > now ? storyState.notice : null;
+      resting = idle && !beckon && !notice && now - pointerMoved > 2500;
+      stage.setDaylight(position / (gestures.length - 1));
+      stage.update(dt, { travelPx, gesture: beckon ? 'beckon' : gesture, pointer, notice, cardBelow });
       stage.render();
     };
 
@@ -158,6 +160,7 @@ export default function StoryAvatar({
         resize();
         await stage.compile();
         if (disposed) return;
+        stage.setDaylight(storyState.position / (gestures.length - 1));
         // Pick up exactly where the still left off
         const first = gestures[Math.min(gestures.length - 1, Math.max(0, storyState.active))];
         stage.prepare(first, STILL_SECONDS[first], cardBelow);

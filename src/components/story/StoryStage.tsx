@@ -1,9 +1,14 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { isModestDevice } from '@/lib/device';
 import { Mountains } from './Scenery';
 import { StoryCharacter } from './StoryCharacter';
 import { setActiveChapter, storyState, type StoryChapterMeta } from './storyState';
+
+// Only once he is there in 3D; until then, and without WebGL, line drawings stand in
+const StoryWorld = dynamic(() => import('@/three/StoryWorld'), { ssr: false });
 
 /** Scroll distance per chapter, in stage heights. */
 const SCROLL_PER_CHAPTER = 1.4;
@@ -55,6 +60,8 @@ export function StoryStage({
   const [enabled, setEnabled] = useState(false);
   const [current, setCurrent] = useState(0);
   const [touch, setTouch] = useState(false);
+  const [live, setLive] = useState(false);
+  const [world, setWorld] = useState(false);
   const count = chapters.length;
 
   // Horizontal mode only when motion is welcome; otherwise chapters stack
@@ -283,16 +290,17 @@ export function StoryStage({
       style={{ '--chapters': count } as React.CSSProperties}
     >
       <script dangerouslySetInnerHTML={{ __html: ENABLE_SCRIPT }} />
-      <div ref={stickyRef} className="story-sticky">
+      <div ref={stickyRef} className="story-sticky" data-world={(live && world) || undefined}>
         <Mountains />
         <div className="story-ground" aria-hidden="true" />
+        {live && !isModestDevice() ? <StoryWorld chapters={chapters} onReady={setWorld} /> : null}
         <div ref={trackRef} className="story-track">
           <div className="story-ticks" aria-hidden="true" />
           <div ref={walkedRef} className="story-walked" aria-hidden="true" />
           {children}
         </div>
         <div className="story-character" aria-hidden="true">
-          <StoryCharacter chapters={chapters} enabled={enabled} />
+          <StoryCharacter chapters={chapters} enabled={enabled} onLive={setLive} />
         </div>
         <div ref={cueRef} className="story-cue" aria-hidden="true">
           <span className={touch ? 'story-cue-swipe' : 'story-cue-mouse'} />

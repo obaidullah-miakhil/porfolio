@@ -21,6 +21,8 @@ export const storyState = {
   active: 0,
   /** The visitor has paused at a stop for a while. */
   idle: false,
+  /** Something beside him that he should look at: metres from his feet, x along the walk. */
+  notice: null as { x: number; y: number; until: number } | null,
   /** +1 for left-to-right layouts, -1 for right-to-left. */
   direction: 1,
 };
